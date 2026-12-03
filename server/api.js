@@ -14,6 +14,22 @@ const language = z.enum(['en','kn']);
 
 export function createApi(db = openDatabase()) {
   const explanations=new Map();
+  const modelUsage=new Map();
+  const MODEL_WINDOW_MS=60*60*1000;
+  const MODEL_LIMIT_PER_USER=30;
+  const MODEL_LIMIT_GLOBAL=120;
+  let globalModelHits=[];
+  // A bounded, in-memory budget for billable phrasing requests on a shared
+  // public demo. Cached explanations never consume the budget.
+  function allowModelRequest(userId){
+    const at=Date.now();
+    globalModelHits=globalModelHits.filter(stamp=>at-stamp<MODEL_WINDOW_MS);
+    if(globalModelHits.length>=MODEL_LIMIT_GLOBAL)return false;
+    const recent=(modelUsage.get(userId)||[]).filter(stamp=>at-stamp<MODEL_WINDOW_MS);
+    if(recent.length>=MODEL_LIMIT_PER_USER)return false;
+    recent.push(at);modelUsage.set(userId,recent);globalModelHits.push(at);
+    return true;
+  }
   const timer = setInterval(() => {
     try { simulationTick(db); } catch (error) { console.error('Simulation tick failed',error.message); }
   },500).unref();
@@ -55,6 +71,16 @@ export function createApi(db = openDatabase()) {
     }
     const user=requireUser(db,req);
     if (path === '/api/workspace' && method === 'GET') return json(res,200,workspace(db,user));
+    if (path === '/api/intelligence' && method === 'GET') {
+      const configured=Boolean(process.env.GEMINI_API_KEY);
+      const model=process.env.GEMINI_MODEL||'gemini-2.5-flash';
+      return json(res,200,{
+        providerConfigured:configured,
+        model:configured?model:null,
+        mode:configured?'gemini-configured':'rule-based',
+        note:'Configuration alone is not proof of a live response. Responses are labelled by the path that produced them.',
+      });
+    }
     if (path === '/api/actions' && method === 'POST') {
       const input = await readJson(req);
       const current = requireUser(db,req);
@@ -106,9 +132,17 @@ export function createApi(db = openDatabase()) {
       if (report.status !== 'reviewed') throw new HttpError(409,'Review this report before generating an explanation.');
       const results = db.prepare('SELECT name,value,unit,low,high,status,uncertain FROM results WHERE reportId = ? ORDER BY id').all(report.id);
       const cacheKey=JSON.stringify([report.id,report.version,selected.data]);
+      const limitedKey=cacheKey+':limited';
       if(!explanations.has(cacheKey)){
         if(explanations.size>=160)explanations.delete(explanations.keys().next().value);
-        explanations.set(cacheKey,explainReport(results,selected.data));
+        const configured=Boolean(process.env.GEMINI_API_KEY);
+        const withinBudget=!configured||allowModelRequest(user.id);
+        if(configured&&!withinBudget&&explanations.has(limitedKey)){
+          return json(res,200,{...await explanations.get(limitedKey),limited:true});
+        }
+        const output=explainReport(results,selected.data,withinBudget?{}:{offline:true});
+        explanations.set(withinBudget?cacheKey:limitedKey,output);
+        if(!withinBudget)return json(res,200,{...await output,limited:true});
       }
       const output = await explanations.get(cacheKey);
       const current = requireReport(db,requireUser(db,req),match[1]);

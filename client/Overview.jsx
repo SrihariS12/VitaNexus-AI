@@ -1,12 +1,14 @@
 import React from 'react';
 import { useState,useEffect,useRef } from 'react';
-import { Activity,ArrowRight,Bell,CalendarDays,ClipboardCheck,FileText,HeartPulse,Plus,Search,Users } from 'lucide-react';
+import { Activity,ArrowRight,Bell,CalendarDays,ClipboardCheck,FileText,HeartPulse,Plus,Search,Sparkles,Users } from 'lucide-react';
 import { Avatar,Badge,Empty,Panel,PageHeading,RecordRow,TextLink,byPatient,date,openAlerts,shortDate,displayRecordTitle } from './shared.jsx';
 import { VitalChart } from './Chart.jsx';
 import { useReorder } from './motion.js';
 import { AnimatedHealthcareBackground } from './HealthcareVisual.jsx';
 import { SignalPath } from './MedicalBackground.jsx';
-import { useT } from './i18n.js';
+import { PatientIntelligenceJourney } from './Journey.jsx';
+import { useT,useLanguage } from './i18n.js';
+import { localizeClinicalDetail } from './messages.js';
 
 export function patientLink(id,page='patients') { return '/app/'+page+'?patient='+encodeURIComponent(id); }
 export function patientName(data,id) { return data.patients.find(p=>p.id===id)?.name||id; }
@@ -47,7 +49,7 @@ export function Overview({data,patientId}) {
     <div className="command-welcome"><AnimatedHealthcareBackground/><SignalPath className="command-welcome__signal"/>
     <PageHeading eyebrow={t(data.user.role==='doctor'?'DOCTOR PORTAL':'NURSE PORTAL')} title={t(data.user.role==='doctor'?'Clinical command center':'Nursing workspace')}
       description={t('Welcome, {name}.',{name})+` ${new Intl.DateTimeFormat(document.documentElement.lang==='kn'?'kn-IN':undefined,{dateStyle:'full'}).format(new Date())}`}
-      actions={<><a className="button secondary" href={patientLink(patientId||'','monitoring')}><Activity size={16}/> {t('Monitor vitals')}</a>
+      actions={<>{data.user.role==='doctor'&&<a className="button secondary" href={patientLink(patientId||'','intelligence')}><Sparkles size={16}/> {t('Nexus Intelligence')}</a>}<a className="button secondary" href={patientLink(patientId||'','monitoring')}><Activity size={16}/> {t('Monitor vitals')}</a>
         {data.user.role==='doctor'&&<a className="button primary" href={patientLink(patientId||'','reports')}><Plus size={17}/> {t('Upload report')}</a>}</>}/>
     </div>
     <div className="metric-grid clinical-metrics">
@@ -68,9 +70,9 @@ export function Overview({data,patientId}) {
           return <a className="queue-row" data-motion-key={patientId} key={patientId} href={patientLink(patientId,'alerts')}><Avatar name={patient.name} tone={index}/><div><strong>{patient.name}</strong><small>{patient.ward} · {t(alert.title)}</small></div><PulseSparkline readingList={byPatient(data.vitals,patientId)}/><Badge tone={alert.severity==='high'?'red':'orange'}>{t(alert.severity==='high'?'High priority':'Review')}</Badge><ArrowRight size={15}/></a>;
         }):<Empty>{t('No unresolved alerts for your patients.')}</Empty>}</div>
       </Panel>
-      <Panel className="vital-panel" title={t('Vital trends')} subtitle={t('Recent recorded synthetic readings.')} action={<select className="trend-select" aria-label="Trend patient" value={chartPatient||patientId||''} onChange={e=>setChartPatient(e.target.value)}>
+      <Panel className="vital-panel" title={t('Vital trends')} subtitle={t('Recent recorded synthetic readings.')} action={<select className="trend-select" aria-label={t('Trend patient')} value={chartPatient||patientId||''} onChange={e=>setChartPatient(e.target.value)}>
         {data.patients.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select>}>
-        <VitalChart readings={byPatient(data.vitals,chartPatient||patientId)} live={data.simulations.some(s=>s.patientId===(chartPatient||patientId)&&!s.paused)}/>
+        <VitalChart readings={byPatient(data.vitals,chartPatient||patientId)} live={data.simulations.some(s=>s.patientId===(chartPatient||patientId)&&!s.paused)} rules={data.rules}/>
       </Panel>
       <Panel className="activity-panel" title={t('Recent clinical activity')} action={<TextLink href="/app/history">{t('History')}</TextLink>}><ActivityList events={data.events.slice(0,5)}/></Panel>
       <Panel className="upcoming-panel" title={t('Upcoming appointments')} action={<TextLink href="/app/appointments">{t('Schedule')}</TextLink>}>
@@ -81,17 +83,19 @@ export function Overview({data,patientId}) {
       <Panel className="briefings-panel" title={t('Doctor briefings')} action={<TextLink href="/app/briefing">{t('Briefings')}</TextLink>}>{data.documents.some(d=>d.kind==='briefing')?data.documents.filter(d=>d.kind==='briefing').slice(0,4).map(d=>
         <RecordRow key={d.id} title={patientName(data,d.patientId)} detail={date(d.createdAt)} meta={<Badge>{t(d.status)}</Badge>} href={patientLink(d.patientId,'briefing')}/>):<Empty>{t('Generate a briefing from recorded patient activity.')}</Empty>}</Panel></>}
     </div>
+    <PatientIntelligenceJourney data={data} patientId={patientId||data.patients[0]?.id}/>
   </>;
 }
 
 export function ActivityList({events}) {
   const t=useT();
+  const language=useLanguage();
   return events.length?<ul className="activity-list">{events.map(e=>{
     const Icon=e.type.startsWith('Alert')?Bell:e.type.startsWith('Report')?FileText:e.type.startsWith('Appointment')?CalendarDays:
       e.type.startsWith('Vital')?Activity:ClipboardCheck;
     return <li key={e.id}><span aria-hidden="true" className="activity-symbol"><Icon size={15}/></span>
       <details><summary><strong>{t(e.type)}</strong><small>{date(e.createdAt)} · {t(e.source)}</small></summary>
-        <p>{t(e.details)}</p>{e.actor&&<small>{e.actor}</small>}</details></li>;
+        <p>{localizeClinicalDetail(t(e.details),language)}</p>{e.actor&&<small>{e.actor}</small>}</details></li>;
   })}</ul>:<Empty>{t('No timeline entries match these filters.')}</Empty>;
 }
 
@@ -138,12 +142,13 @@ export function PatientDetail({data,patient,action}) {
     actions={<a className="button secondary" href="/app/patients">{t('All patients')}</a>}/>
     <div className="shortcut-row">
       <a className="button primary" href={patientLink(patient.id,'monitoring')}><Activity size={16}/> {t('Monitoring')}</a>
-      {data.user.role==='doctor'&&<><a className="button secondary" href={patientLink(patient.id,'reports')}><FileText size={16}/> {t('Reports')}</a><a className="button secondary" href={patientLink(patient.id,'briefing')}>{t('Doctor briefing')}</a></>}
+      {data.user.role==='doctor'&&<><a className="button secondary" href={patientLink(patient.id,'reports')}><FileText size={16}/> {t('Reports')}</a><a className="button secondary" href={patientLink(patient.id,'briefing')}>{t('Doctor briefing')}</a><a className="button secondary" href={patientLink(patient.id,'intelligence')}><Sparkles size={16}/> {t('Nexus Intelligence')}</a></>}
       <a className="button secondary" href={patientLink(patient.id,'alerts')}><Bell size={16}/> {t('Alerts')}</a>
       <a className="button secondary" href={patientLink(patient.id,'tasks')}><ClipboardCheck size={16}/> {t('Follow-ups')}</a>
     </div>
+    <PatientIntelligenceJourney data={data} patientId={patient.id}/>
     <div className="dashboard-grid">
-      <Panel title={t('Health trends')}><VitalChart readings={byPatient(data.vitals,patient.id)}/></Panel>
+      <Panel title={t('Health trends')}><VitalChart readings={byPatient(data.vitals,patient.id)} rules={data.rules}/></Panel>
       <Panel title={t('Clinical notes')} subtitle={patient.symptoms||t('No recorded symptoms.')}><NoteForm patientId={patient.id} action={action}/>
         {byPatient(data.notes,patient.id).map(n=><RecordRow key={n.id} title={n.text} detail={n.actor+' · '+date(n.createdAt)}/>)}</Panel>
       <Panel title={t('Recent reports')}>{byPatient(data.reports,patient.id).length?byPatient(data.reports,patient.id).slice(0,5).map(r=><RecordRow key={r.id} title={displayRecordTitle(r.title,t)} detail={date(r.createdAt)} meta={<Badge>{t(r.status)}</Badge>} href={data.user.role==='doctor'?patientLink(patient.id,'reports'):undefined}/>):<Empty>{t('No reports for this patient.')}</Empty>}</Panel>

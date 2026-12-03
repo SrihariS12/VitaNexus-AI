@@ -18,7 +18,7 @@ export function Tasks({data,filterPatient,patientId,setPatient,action}) {
   });
   return <><PageHeading eyebrow={t('CARE COORDINATION')} title={t('Follow-up tasks')} description={t('Keep track of responsible staff, due dates and open actions from alerts and reports.')}/>
     <div className="dashboard-grid">
-      <Panel title={staff==='nurse'?t('My assigned tasks'):t('Reminder dashboard')} action={<select value={view} onChange={e=>setView(e.target.value)} aria-label={t('All tasks')}>
+      <Panel title={staff==='nurse'?t('My assigned tasks'):t('Reminder dashboard')} surface="workflow" action={<select value={view} onChange={e=>setView(e.target.value)} aria-label={t('All tasks')}>
         <option value="open">{t('Open')}</option><option value="closed">{t('Completed')}</option><option value="all">{t('All tasks')}</option></select>}>
         {tasks.length?<div className="task-board">{(view==='closed'?['Completed']:view==='open'?['Overdue','Pending']:['Overdue','Pending','Completed']).map(status=>{
           const entries=tasks.filter(task=>taskStatus(task)===status);
@@ -140,6 +140,7 @@ function Calendar({month,setMonth,items,language='en'}) {
 
 export function Documents({data,patientId,setPatient,kind,action,notify}) {
   const t=useT();
+  const language=useLanguage();
   const name=t(kind==='briefing'?'Doctor briefing':'Shift handover');
   const [selected,setSelected]=useState('');
   const documents=byPatient(data.documents,patientId).filter(d=>d.kind===kind);
@@ -147,6 +148,7 @@ export function Documents({data,patientId,setPatient,kind,action,notify}) {
   const [draft,state]=useSubmit(async()=>{const result=await action({action:'draft-document',patientId,kind},name+' '+t('draft generated.'));setSelected(result.id);});
   return <><PageHeading eyebrow={t('CLINICAL DOCUMENTATION')} title={name} description={t(kind==='briefing'?'Assemble a patient briefing from timestamped records and open tasks.':'Create an SBAR-style handover from recorded observations and pending next steps.')}/>
     <div className="page-patient"><PatientSelect patients={data.patients} value={patientId} onChange={setPatient} label={t('Patient')}/></div>
+    {language==='kn'&&<p className="inline-meta muted">{t('Stored briefings and handovers remain in English for clinician review. Patient report explanations are available in Kannada.')}</p>}
     <div className="report-layout"><Panel title={t('Saved documents')}>
       <form onSubmit={draft} className="stack"><FormError message={state.message}/><button className="button primary" disabled={!patientId||state.busy}><Plus size={16}/>{state.busy?t('Generating…'):t('Generate draft')}</button></form>
       {documents.length?documents.map(d=><RecordRow key={d.id} title={date(d.createdAt)} detail={d.author} meta={<Badge>{t(d.status)}</Badge>} onClick={()=>setSelected(d.id)}/>):<Empty>{t('No drafts for this patient.')}</Empty>}

@@ -10,6 +10,15 @@ export function workspace(db,user) {
       assignments:db.prepare('SELECT userId,patientId FROM assignments ORDER BY patientId').all(),
       events:db.prepare(`SELECT e.id,e.patientId,e.type,e.createdAt,e.source,u.name AS actor FROM events e
         LEFT JOIN users u ON e.actorId=u.id ORDER BY e.id DESC LIMIT 200`).all(),
+      // Operational totals only; no financial, occupancy or staffing claims
+      // beyond what the persisted workflow records actually support.
+      operational:{
+        openTasks:db.prepare('SELECT COUNT(*) AS total FROM tasks WHERE completedAt IS NULL').get().total,
+        openAlerts:db.prepare("SELECT COUNT(*) AS total FROM alerts WHERE status != 'Resolved'").get().total,
+        pendingReports:db.prepare("SELECT COUNT(*) AS total FROM reports WHERE status = 'pending'").get().total,
+        unassignedPatients:db.prepare(`SELECT COUNT(*) AS total FROM patients p WHERE p.active = 1
+          AND NOT EXISTS (SELECT 1 FROM assignments a WHERE a.patientId = p.id)`).get().total,
+      },
     };
   }
   const isPatient = user.role === 'patient';

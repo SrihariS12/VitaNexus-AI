@@ -10,17 +10,20 @@ import { Monitoring,Alerts } from './Monitoring.jsx';
 import { Reports } from './Reports.jsx';
 import { Appointments,Tasks,Documents } from './Care.jsx';
 import { Admin,PatientHome,Notifications,Settings } from './Settings.jsx';
+import { Intelligence } from './Intelligence.jsx';
 import { Avatar,Badge,Empty,Panel,PageHeading,prototype } from './shared.jsx';
 import { setLanguage,useLanguage,useT } from './i18n.js';
 import { useRouteEntrance,useSectionReveals } from './motion.js';
 import { CommandSections,useCommandSection } from './CommandSections.jsx';
 import { WorkspaceBackdrop } from './MedicalBackground.jsx';
+import { useAmbientDirector } from './Ambient.jsx';
 import { reducedMotion } from './preferences.js';
 import './app.css';
 import './redesign.css';
 import './cinematic.css';
 import './clinical-light.css';
 import './medical.css';
+import './living-surfaces.css';
 
 function App() {
   const [location,setLocation]=useState(window.location.href);
@@ -113,6 +116,7 @@ function App() {
     return ()=>cancelAnimationFrame(frame);
   },[commandPage,location]);
   useRouteEntrance(main,signedArea&&data?.user.id===userId?page+url.search+':'+language:null);
+  useAmbientDirector(location);
   useEffect(()=>{
     if(!signedArea||!userId)return;
     const controller=new AbortController();
@@ -140,8 +144,8 @@ function App() {
   const notify=useCallback(text=>setNotice({text}),[]);
   useEffect(()=>{
     const heading=navigation[user?.role]?.find(item=>item[0]===page)?.[1];
-    document.title=(signedArea&&heading?heading+' | ':demoPage?'Demo access | ':accountMode?'Account access | ':'')+BRAND.name;
-  },[page,signedArea,demoPage,accountMode,user?.role]);
+    document.title=(signedArea&&heading?t(heading)+' | ':demoPage?t('Demo access')+' | ':accountMode?t('Account access')+' | ':'')+BRAND.name;
+  },[page,signedArea,demoPage,accountMode,user?.role,language,t]);
 
   async function signIn(role) {
     setPending(role);setLoginError('');
@@ -192,6 +196,7 @@ function App() {
   else if(page==='patients')view=foundPatient?<PatientDetail data={data} patient={foundPatient} action={action}/>:<Patients {...props}/>;
   else if(page==='monitoring')view=<Monitoring {...props}/>;
   else if(page==='reports')view=<Reports {...props} initialReport={url.searchParams.get('report')}/>;
+  else if(page==='intelligence')view=<Intelligence {...props}/>;
   else if(page==='alerts')view=<Alerts {...props}/>;
   else if(page==='history')view=<History data={data} patientId={foundPatient?.id}/>;
   else if(page==='tasks')view=<Tasks {...props}/>;
@@ -204,12 +209,12 @@ function App() {
   const roleTitle=user.role==='admin'?'Administrator':user.role[0].toUpperCase()+user.role.slice(1);
   return <div lang={language} className={'workspace role-'+user.role+(compact?' is-compact':'')+(mobile?' is-mobile-open':'')}>
     <a className="skip-link" href="#main-workspace">{t('Skip to workspace')}</a>
-    {mobile&&<button className="sidebar-backdrop" type="button" aria-label="Close navigation" onClick={()=>setMobile(false)}/>}
+    {mobile&&<button className="sidebar-backdrop" type="button" aria-label={t('Close navigation')} onClick={()=>setMobile(false)}/>}
     <aside className="sidebar" id="workspace-navigation">
-      <a className="sidebar-brand" href="/" aria-label="VitaNexus AI home"><Logo inverse compact={compact&&!mobile}/></a>
+      <a className="sidebar-brand" href="/" aria-label={t('VitaNexus AI home')}><Logo inverse compact={compact&&!mobile}/></a>
       <div className="sidebar-workspace"><span className="sidebar-role">{t(roleTitle)}</span><span className="sidebar-role-hint">{t('Clinical workspace')}</span></div>
-      <nav aria-label="Workspace">{nav.map(([key,label,Icon])=>{
-        const embedded=commandPage&&!['settings','tasks'].includes(key);
+      <nav aria-label={t('Workspace navigation')}>{nav.map(([key,label,Icon])=>{
+        const embedded=commandPage&&!['settings','tasks','intelligence'].includes(key);
         const section=key;
         const active=embedded?section===activeSection:key===page;
         return <a key={key} href={embedded?'/app/overview#command-'+section:'/app/'+key} className={active?'current':''}
@@ -220,20 +225,21 @@ function App() {
     <div className="workspace-main">
       <WorkspaceBackdrop role={user.role} page={page} />
       <header className="workbar">
-        <div><button className="icon-button mobile-menu" aria-label={mobile?'Close navigation':'Open navigation'} aria-controls="workspace-navigation" aria-expanded={mobile} onClick={()=>setMobile(!mobile)}>{mobile?<X size={21}/>:<Menu size={21}/>}</button>
-          <button className="icon-button desktop-menu" aria-label={compact?'Expand sidebar':'Collapse sidebar'} aria-expanded={!compact} onClick={()=>setCompact(!compact)}>{compact?<PanelLeftOpen size={19}/>:<PanelLeftClose size={19}/>}</button>
+        <div><button className="icon-button mobile-menu" aria-label={t(mobile?'Close navigation':'Open navigation')} aria-controls="workspace-navigation" aria-expanded={mobile} onClick={()=>setMobile(!mobile)}>{mobile?<X size={21}/>:<Menu size={21}/>}</button>
+          <button className="icon-button desktop-menu" aria-label={t(compact?'Expand sidebar':'Collapse sidebar')} aria-expanded={!compact} onClick={()=>setCompact(!compact)}>{compact?<PanelLeftOpen size={19}/>:<PanelLeftClose size={19}/>}</button>
           <span className="workbar-crumb">{t('Workspace')} <span>/</span> <b key={page}>{t(nav.find(item=>item[0]===page)?.[1]||'Page')}</b></span></div>
         <div><Badge tone="teal">{t('Synthetic demo')}</Badge>
           {user.role!=='admin'&&<a className="icon-button notification-link" href={user.role==='patient'?'/app/notifications':'/app/alerts'} aria-label={t(user.role==='patient'?'Notifications':'Alert center')}><Bell size={18}/>{urgentAlerts>0&&<span className="bell-count" aria-label={urgentAlerts+' '+t('high priority alerts')}>{urgentAlerts}</span>}</a>}
           <a className="account" href="/app/settings"><Avatar name={data.user.name}/><span><strong>{data.user.name}</strong><small>{t(roleTitle+' portal')}</small></span></a></div>
       </header>
       <main ref={main} className="work-content" id="main-workspace" tabIndex="-1" key={user.id+':'+page}>
+        <span className="route-sweep" aria-hidden="true"/>
         {error&&<p className="form-error" role="alert">{error}</p>}{view}
         {language==='kn'&&<p className="locale-note">{t('Some record titles, report terms, and integrations appear in English.')}</p>}
       </main>
-      <footer className="work-footer">{prototype}</footer>
+      <footer className="work-footer">{t(prototype)}</footer>
     </div>
-    {notice&&<div className="toast" role="status"><CheckCircle2 size={18}/><span>{notice.text}</span><button type="button" className="icon-button" aria-label="Dismiss notification" onClick={()=>setNotice(null)}><X size={16}/></button></div>}
+    {notice&&<div className="toast" role="status"><CheckCircle2 size={18}/><span>{notice.text}</span><button type="button" className="icon-button" aria-label={t('Dismiss notification')} onClick={()=>setNotice(null)}><X size={16}/></button></div>}
   </div>;
 }
 

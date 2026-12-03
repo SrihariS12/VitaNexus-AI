@@ -111,7 +111,7 @@ export async function explainReport(results, language, options = {}) {
   }));
   const known = annotated.filter((entry) => entry.key);
   const choices = await pickPhrasing(known, language, {
-    apiKey: options.apiKey ?? process.env.GEMINI_API_KEY,
+    apiKey: options.offline ? null : (options.apiKey ?? process.env.GEMINI_API_KEY),
     model: options.model ?? process.env.GEMINI_MODEL ?? 'gemini-2.5-flash',
     request: options.request ?? fetch,
   });

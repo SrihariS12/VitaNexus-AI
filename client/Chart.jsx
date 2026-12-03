@@ -11,7 +11,7 @@ const vitalKeys = {
   temp: ['Temperature','°C',34,41],
 };
 
-export function TrendChart({rows=[],legend,unit,min:baselineMin,max:baselineMax,dateLabels=false,live=false,labels,metric}) {
+export function TrendChart({rows=[],legend,unit,min:baselineMin,max:baselineMax,dateLabels=false,live=false,labels,metric,thresholds=[]}) {
   const t=useT();
   const gradient=useId();
   const scope=useRef(null);
@@ -83,6 +83,7 @@ export function TrendChart({rows=[],legend,unit,min:baselineMin,max:baselineMax,
       <text className="chart-unit" x={w-right} y={top-4} textAnchor="end">{unit}</text>
       {gridTicks.map(fraction=><line key={'v'+fraction} x1={x(fraction)} x2={x(fraction)} y1={top} y2={h-bottom} className={'chart-grid'+(fraction===0||fraction===1?'':' chart-grid--minor')}/>)}
       {[0,1,2,3,4].map(n=>{const value=range[0]+(range[1]-range[0])*n/4;return <g key={n}><line x1={left} x2={w-right} y1={y(value)} y2={y(value)} className="chart-grid"/><text x={left-10} y={y(value)+4} textAnchor="end">{Number(value.toFixed(unit==='°C'?1:0))}</text></g>;})}
+      {thresholds.filter(Number.isFinite).filter(value=>value>range[0]&&value<range[1]).map((value,index)=><line key={'threshold'+index} x1={left} x2={w-right} y1={y(value)} y2={y(value)} className="chart-threshold"/>)}
       <defs><clipPath id={gradient+'plot'}><rect x={left-3} y={top-5} width={w-left-right+8} height={h-bottom-top+9}/></clipPath></defs>
       <g clipPath={`url(#${gradient}plot)`}><g ref={series}><polygon className="chart-area" points={`${points[0][0]},${h-bottom} ${line} ${points.at(-1)[0]},${h-bottom}`} fill={`url(#${gradient})`}/>
       <polyline points={line} className="chart-line"/>
@@ -94,11 +95,12 @@ export function TrendChart({rows=[],legend,unit,min:baselineMin,max:baselineMax,
       {axisTicks.map(fraction=><text key={fraction} x={x(fraction)} y={h-10} textAnchor={fraction===0?'start':fraction===1?'end':'middle'}>
         {live?new Date(firstTime+duration*fraction).toLocaleTimeString(document.documentElement.lang==='kn'?'kn-IN':undefined,{hour12:false}):(dateLabels?shortDate:clock)(firstTime+duration*fraction)}</text>)}
     </svg>
+    {thresholds.filter(Number.isFinite).length>0&&<p className="chart-scale-note">{t('Dashed lines mark the configured demonstration thresholds; they are not a diagnosis.')}</p>}
     <details className="chart-data" onToggle={event=>setExpanded(event.currentTarget.open)}><summary>{labels?.chartData||t('View measurement data')}</summary>{expanded&&<ol>{rows.slice().reverse().map((r,i)=><li key={i}>{date(r.at)} · {r.value} {unit}{r.source&&' · '+t(r.source)}</li>)}</ol>}</details>
   </div>;
 }
 
-export function VitalChart({readings,live=false,labels}) {
+export function VitalChart({readings,live=false,labels,rules}) {
   const t=useT();
   const [metric,setMetric]=useState('hr');
   const [legendKey,unit,min,max]=vitalKeys[metric];
@@ -106,7 +108,8 @@ export function VitalChart({readings,live=false,labels}) {
   const cutoff=Date.parse(recent[0]?.recordedAt)-89000;
   const rows=(live?recent.filter(v=>Date.parse(v.recordedAt)>=cutoff):recent).reverse().map(v=>({value:v[metric],at:v.recordedAt,source:v.source}));
   const legend=labels?.[metric]||t(legendKey);
+  const thresholds=!rules?[]:metric==='hr'?[rules.hrLow,rules.hrHigh]:metric==='spo2'?[rules.spo2Low]:[rules.tempHigh];
   return <><div className="segment" aria-label={t('Vital metric')}>{Object.entries(vitalKeys).map(([value,[label]])=><button key={value} type="button"
     aria-pressed={value===metric} onClick={()=>setMetric(value)}>{value==='spo2'?'SpO₂':labels?.[value]||t(label)}</button>)}</div>
-    <TrendChart key={metric} metric={metric} rows={rows} legend={legend} unit={unit} min={min} max={max} live={live} labels={labels}/></>;
+    <TrendChart key={metric} metric={metric} rows={rows} legend={legend} unit={unit} min={min} max={max} live={live} labels={labels} thresholds={thresholds}/></>;
 }

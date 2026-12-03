@@ -7,7 +7,7 @@ import { useT } from './i18n.js';
 const labels=[
   ['patients','Assigned patients',Users,'cyan','Open patient directory'],
   ['monitoring','Live health monitoring',HeartPulse,'mint','Open monitoring'],
-  ['reports','Medical report intelligence',FileText,'blue','Open report analysis'],
+  ['reports','Medical report review',FileText,'blue','Open report review'],
   ['alerts','Alerts and clinical review',Bell,'amber','Open alert center'],
   ['briefing','Doctor briefing',Stethoscope,'violet','Open briefings'],
   ['history','Patient history',History,'blue','Open full timeline'],

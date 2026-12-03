@@ -63,3 +63,22 @@ Screenshots for this run are in `artifacts/medical/`. Free-text records, uploade
 | Regression | Monitoring cadence, manual entry, pause/resume, alerts, three fresh PDF uploads, explanations, briefing, handover, appointments, reset, sign-out and themes all passed. |
 
 Screenshots are in `artifacts/internal/`. Remaining English is limited to genuinely user-entered or source content, standard medical units, server validation text, and PDF/SBAR source documents.
+
+## Living clinical edition, 4 December 2026 — verification status
+
+| Check | Observed result |
+| --- | --- |
+| `npm.cmd run build` | Not executed in this session. The Bash classifier returned "temporarily unavailable" for the command. |
+| `npm.cmd test` | Not executed in this session for the same environment reason. |
+| `npm.cmd run test:browser` | Not executed in this session for the same environment reason. |
+| `git diff --check` | No whitespace errors reported. |
+| Static audit | New modules and views were inspected; the new translation and journey unit tests are present, and the Chromium workflow now includes living-surface, journey, intelligence and Kannada overflow assertions. |
+
+The previous verified baseline is the internal-workspace edition above (17 backend tests and 69 Chromium checks). The living-surface, Nexus Intelligence, journey and Kannada changes must be considered **implemented but runtime-unverified** until the three commands are run in an environment where the Bash classifier is available. Do not cite this edition as a passing test run.
+
+### Added checks waiting to run
+
+- `tests/journey.test.js`: no-record, persisted-evidence, closed-loop and open-alert journey states.
+- `tests/i18n.test.js`: literal `t('...')` key coverage, non-empty Kannada values and Kannada-script presence.
+- `tests/workflow.test.js`: authenticated `/api/intelligence`, no credential fields, and administrator operational totals.
+- `tests/browser-workflow.mjs`: idle panel-surface motion, journey stage selection, intelligence source labelling, grounded report output and Kannada navigation/journey overflow.

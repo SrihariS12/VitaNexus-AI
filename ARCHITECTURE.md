@@ -23,6 +23,23 @@ Staff enter synthetic measurements or run the labelled simulator. The warning en
 
 The workflow is **Monitor → Analyze → Alert → Review → Act → Follow up**. The action lifecycle tracks assignment, acknowledgment, review, follow-up and resolution as distinct steps. Briefings and SBAR-inspired handovers are generated from timestamped workspace records and saved as editable drafts until a clinician approves them. Patient-facing explanations describe what report values represent and how they compare with the reference interval.
 
+## Living clinical interface
+
+The client keeps the environment, each major foreground panel and each interaction in one coordinated motion system:
+
+- `client/MedicalBackground.jsx` owns the persistent workspace environment: layered grids, circuit paths, ECG-inspired decorative signals and measurement framing.
+- `client/ClinicalSurface.jsx` is the reusable panel surface. It renders a material, a precision grid, a purpose-specific schematic, an optional ECG trace, a travelling scan and a technical frame. Variants cover grid, ECG, oxygen, thermal, document, network, anatomy, workflow, timeline, analytics, illumination and alert surfaces.
+- `client/shared.jsx` infers a surface family for every `Panel`, so new clinical panels inherit ambient motion without per-view wiring.
+- `client/Ambient.jsx` runs one shared `IntersectionObserver` and visibility controller. It only toggles decorative `data-ambient` attributes; real monitoring data is never paused by it.
+- `client/motion.js` owns GSAP route entrances, reorder transitions, scroll reveals and the route sweep. Timelines are scoped and cleaned up; polling does not replay entrances.
+- `client/living-surfaces.css` defines the material and motion families, reduced-motion rules, Kannada typography/overflow rules and the journey/intelligence compositions.
+
+## Patient Intelligence Journey and Nexus Intelligence
+
+`client/journey.js` derives seven evidence stages (Monitor, Analyze, Alert, Review, Action, Follow up, Resolve) from persisted workspace records. A stage is marked recorded only when its supporting record exists; missing relationships are shown as pending or unavailable. `client/Journey.jsx` renders the interactive rail.
+
+`client/Intelligence.jsx` is the doctor's Nexus Intelligence workspace. It exposes the reviewed-report explanation endpoint, a deterministic trend summary, records-based briefing and handover generation, and an explicit statement that unrestricted record questions are not enabled. Provider mode is determined from `/api/intelligence` configuration **and** the actual response path; a live badge appears only when an explanation response reports `source: "gemini"`.
+
 ## Report pipeline
 
 1. Accept an upload within the file limits and check its type.

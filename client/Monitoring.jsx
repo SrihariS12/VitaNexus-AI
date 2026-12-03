@@ -2,9 +2,11 @@ import React from 'react';
 import { useState } from 'react';
 import { Activity,HeartPulse,Pause,Play,Radio,RotateCcw,Square,Thermometer,Wind } from 'lucide-react';
 import { VitalChart } from './Chart.jsx';
+import { ClinicalSurface } from './ClinicalSurface.jsx';
 import { Badge,byPatient,date,Empty,FollowStages,FormError,localInput,Panel,PageHeading,PatientSelect,StaffSelect,stages,useSubmit } from './shared.jsx';
 import { patientName } from './Overview.jsx';
-import { useT } from './i18n.js';
+import { useT,useLanguage } from './i18n.js';
+import { localizeClinicalDetail } from './messages.js';
 
 const scenarios = [['stable','Stable'],['deterioration','Deterioration'],['recovery','Recovery'],['missing','Missing data'],['custom','Custom readings']];
 const fields = [['hr','Heart rate (bpm)',20,250,1,84],['spo2','Oxygen saturation (%)',50,100,1,97],['temp','Temperature (°C)',30,45,.1,36.8]];
@@ -28,13 +30,15 @@ export function Monitoring({data,patientId,setPatient,action}) {
   const [control,controlState]=useSubmit(async(form,element,intent)=>action({action:intent,patientId}));
   return <><PageHeading eyebrow={t('HEALTH MONITORING')} title={t('Vital signs')} description={t('Record synthetic measurements or demonstrate how changing readings generate review alerts.')}/>
     <div className="page-patient"><PatientSelect patients={data.patients} value={patientId} onChange={setPatient} label={t('Patient')}/></div>
-    <div className="monitor-body"><div className="monitor-canvas" data-running={running}><header className="monitor-heading"><span><Activity size={16}/> {t('Vital signal monitor')}</span><Badge tone={running?'teal':'muted'}>{running?t(run?.scenario==='missing'?'Missing-data scenario':'Live simulation'):run?t('Simulation paused'):t('Monitoring history')}</Badge></header>
+    <div className="monitor-body"><div className="monitor-canvas" data-running={running}><ClinicalSurface variant="ecg" intensity="rich"/><header className="monitor-heading"><span><Activity size={16}/> {t('Vital signal monitor')}</span><Badge tone={running?'teal':'muted'}>{running?t(run?.scenario==='missing'?'Missing-data scenario':'Live simulation'):run?t('Simulation paused'):t('Monitoring history')}</Badge></header>
     <div className="vital-grid">
       {[[HeartPulse,'Heart rate','hr','bpm','teal'],[Wind,'Oxygen saturation','spo2','%','blue'],[Thermometer,'Temperature','temp','°C','orange']].map(([Icon,label,key,unit,tone])=><div className="metric" key={key}>
+        {key==='spo2'&&<span className="metric-instrument metric-instrument--oxygen" aria-hidden="true"/>}
+        {key==='temp'&&<span className="metric-instrument metric-instrument--thermal" aria-hidden="true"/>}
         <span className={'metric-icon tone-'+tone}><Icon size={19}/></span><span>{t(label)}</span><strong>{newest?.[key]??'—'} <small>{unit}</small></strong>
-        <small>{newest?new Date(newest.recordedAt).toLocaleTimeString()+' · '+t(newest.source):t('No reading')}</small></div>)}
+        <small>{newest?new Date(newest.recordedAt).toLocaleTimeString(document.documentElement.lang==='kn'?'kn-IN':undefined)+' · '+t(newest.source):t('No reading')}</small></div>)}
     </div>
-    <Panel title={t('Vital history')} subtitle={t('Synthetic trends · 90 recent readings')}><VitalChart readings={readings} live={running}/></Panel></div>
+    <Panel title={t('Vital history')} subtitle={t('Synthetic trends · 90 recent readings')}><VitalChart readings={readings} live={running} rules={data.rules}/></Panel></div>
     <div className="monitor-controls">
       <Panel className="manual-control" title={t('Manual vital entry')} subtitle={t('Authorized staff entry · Synthetic values only')} action={<Activity size={19}/>}>
         <form className="stack" onSubmit={manual}><VitalFields/><FormError message={manualState.message}/><button className="button primary" disabled={!patientId||manualState.busy}>{manualState.busy?t('Saving…'):t('Save manual reading')}</button></form>
@@ -66,6 +70,7 @@ export function Alerts({data,filterPatient,action}) {
 
 function Alert({alert,data,action}) {
   const t=useT();
+  const language=useLanguage();
   const next=stages[stages.indexOf(alert.status)+1];
   const pending=data.tasks.filter(t=>t.alertId===alert.id&&!t.completedAt);
   const [submit,state]=useSubmit(async values=>{
@@ -83,7 +88,7 @@ function Alert({alert,data,action}) {
   }[next];
   return <Panel className="alert-panel" title={t(alert.title)} subtitle={patientName(data,alert.patientId)+' · '+date(alert.updatedAt)}
     action={<Badge tone={alert.status==='Resolved'?'teal':alert.severity==='high'?'red':'orange'}>{t(alert.status==='Resolved'?'Resolved':alert.severity==='high'?'High priority':'Review')}</Badge>}>
-    <p className="alert-details">{alert.details}</p>
+    <p className="alert-details">{localizeClinicalDetail(alert.details,language)}</p>
     <p className="muted inline-meta">{t('Source')}: {t(alert.source)} · {alert.count} {t(alert.count===1?'detection':'detections')}{alert.assignee&&' · '+t('Assigned to')+' '+alert.assignee}</p>
     <FollowStages status={alert.status}/>
     <div className="shortcut-row">{alert.rule.startsWith('report:')?<a className="text-link" href={'/app/reports?patient='+alert.patientId+'&report='+alert.rule.slice(7)}>{t('View linked report')}</a>:<a className="text-link" href={'/app/monitoring?patient='+alert.patientId}>{t('Inspect patient readings')}</a>}</div>

@@ -1,0 +1,1262 @@
+/* ============================================================
+   VitaNexus AI — Living Clinical Surfaces
+   Loaded last. Adds continuous ambient motion to every major
+   foreground surface, layered clinical materials, restrained
+   3D depth, journey/intelligence compositions and the complete
+   Kannada typography/overflow contract.
+   All motion is decorative, non-interactive and reduced-motion safe.
+   ============================================================ */
+
+:root {
+  --vn-glacier: #dceaf3;
+  --vn-steel: #bcd1e0;
+  --vn-slate: #7899b0;
+  --vn-ice: #e4f1f8;
+  --vn-navy: #163449;
+  --vn-graphite: #263f50;
+  --vn-teal: #087f85;
+  --vn-cyan: #79c5d0;
+  --vn-tech-border: #9bbacd;
+  --vn-deep: #102a3d;
+  --surface-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --surface-grid: rgb(36 105 168 / 0.085);
+  --surface-grid-strong: rgb(8 127 133 / 0.13);
+  --surface-light: rgb(255 255 255 / 0.5);
+}
+
+/* ------------------------------------------------------------
+   1. The reusable animated clinical surface
+   ------------------------------------------------------------ */
+.clinical-surface {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  isolation: isolate;
+  contain: paint;
+}
+
+.clinical-surface__material,
+.clinical-surface__grid,
+.clinical-surface__schematic,
+.clinical-surface__scan,
+.clinical-surface__frame {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+}
+
+.clinical-surface__material {
+  inset: 0;
+  background:
+    radial-gradient(125% 95% at 8% 0%, rgb(255 255 255 / 0.5), transparent 58%),
+    linear-gradient(142deg, rgb(8 127 133 / 0.035), rgb(36 105 168 / 0.05) 55%, rgb(121 197 208 / 0.075));
+}
+
+.clinical-surface__grid {
+  inset: -60%;
+  width: 220%;
+  height: 220%;
+  background-image:
+    linear-gradient(90deg, var(--surface-grid) 1px, transparent 1px),
+    linear-gradient(0deg, var(--surface-grid) 1px, transparent 1px);
+  background-size: 22px 22px;
+  opacity: 0.7;
+  animation: surface-grid-pan 44s linear infinite;
+  will-change: transform;
+}
+
+.clinical-surface__schematic {
+  inset: 0;
+  opacity: 0.9;
+  animation: surface-breathe 15s ease-in-out infinite;
+}
+
+/* Purpose-specific schematics. Each family uses a different geometry,
+   tempo and placement so panels never share one generic animation. */
+.clinical-surface--grid .clinical-surface__schematic {
+  background:
+    radial-gradient(circle at 88% 22%, transparent 0 36px, rgb(8 127 133 / 0.14) 37px, transparent 38px),
+    radial-gradient(circle at 88% 22%, transparent 0 62px, rgb(36 105 168 / 0.1) 63px, transparent 64px),
+    linear-gradient(90deg, transparent 84%, rgb(36 105 168 / 0.07));
+}
+
+.clinical-surface--ecg .clinical-surface__schematic {
+  inset: auto 0 16% 0;
+  height: 46%;
+  background:
+    linear-gradient(180deg, transparent 48%, rgb(8 127 133 / 0.1) 49%, transparent 50%),
+    linear-gradient(180deg, transparent 24%, rgb(36 105 168 / 0.06) 25%, transparent 26%),
+    linear-gradient(180deg, transparent 72%, rgb(36 105 168 / 0.06) 73%, transparent 74%);
+  mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+}
+
+.clinical-surface__signal {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 11%;
+  width: 100%;
+  height: 34%;
+  opacity: 0.42;
+  pointer-events: none;
+  overflow: hidden;
+}
+.clinical-surface__signal > g {
+  animation: surface-ecg-travel 13s linear infinite;
+  will-change: transform;
+}
+.clinical-surface__trace {
+  fill: none;
+  stroke: var(--vn-teal);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.clinical-surface__trace--ghost {
+  stroke: var(--vn-teal);
+  stroke-width: 7;
+  opacity: 0.045;
+}
+
+.clinical-surface--oxygen .clinical-surface__schematic {
+  inset: -20%;
+  background: repeating-conic-gradient(from 0deg at 82% 28%, rgb(8 127 133 / 0.22) 0deg 0.7deg, transparent 0.7deg 8deg);
+  mask-image: radial-gradient(circle at 82% 28%, #000 0 78px, transparent 92px);
+  animation: surface-ring 34s linear infinite;
+  transform-origin: 82% 28%;
+}
+.clinical-surface--oxygen .clinical-surface__schematic::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 82% 28%, transparent 0 46px, rgb(8 127 133 / 0.14) 47px, transparent 48px);
+}
+
+.clinical-surface--thermal .clinical-surface__schematic {
+  inset: -30% -10%;
+  background:
+    radial-gradient(ellipse 55% 34% at 30% 62%, rgb(8 127 133 / 0.09), transparent 70%),
+    radial-gradient(ellipse 44% 28% at 68% 40%, rgb(121 197 208 / 0.14), transparent 72%),
+    repeating-linear-gradient(172deg, transparent 0 16px, rgb(36 105 168 / 0.055) 17px, transparent 18px);
+  animation: surface-thermal 19s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.clinical-surface--document .clinical-surface__schematic {
+  top: -8%;
+  right: 6%;
+  bottom: -8%;
+  left: 58%;
+  border-left: 1px solid rgb(120 153 176 / 0.28);
+  background:
+    repeating-linear-gradient(180deg, transparent 0 12px, rgb(36 105 168 / 0.1) 13px, transparent 14px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.34), transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 22%, #000 78%, transparent);
+  animation: surface-document 21s ease-in-out infinite alternate;
+}
+.clinical-surface--document .clinical-surface__schematic::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgb(8 127 133 / 0.4), transparent);
+  animation: surface-document-scan 9s ease-in-out infinite;
+}
+
+.clinical-surface--network .clinical-surface__schematic {
+  inset: -12%;
+  background-image:
+    radial-gradient(circle, rgb(8 127 133 / 0.22) 1.1px, transparent 1.6px),
+    radial-gradient(circle, rgb(36 105 168 / 0.16) 1px, transparent 1.5px);
+  background-size: 76px 64px, 38px 32px;
+  background-position: 0 0, 19px 13px;
+  opacity: 0.5;
+  animation: surface-network 26s linear infinite;
+  will-change: transform;
+}
+.clinical-surface--network .clinical-surface__schematic::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(28deg, transparent 47%, rgb(36 105 168 / 0.09) 50%, transparent 53%),
+    linear-gradient(-34deg, transparent 52%, rgb(8 127 133 / 0.08) 55%, transparent 58%);
+  mask-image: radial-gradient(ellipse at 70% 30%, #000, transparent 72%);
+}
+.clinical-surface--network .clinical-surface__schematic::after {
+  content: '';
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--vn-teal);
+  box-shadow: 0 0 10px rgb(8 127 133 / 0.55);
+  top: 24%;
+  left: 18%;
+  animation: surface-node 12s ease-in-out infinite;
+}
+
+.clinical-surface--anatomy .clinical-surface__schematic {
+  inset: -12% -18% -12% 30%;
+  background:
+    radial-gradient(ellipse 30% 48% at 62% 44%, transparent 0 42%, rgb(36 105 168 / 0.12) 43%, transparent 44%),
+    radial-gradient(ellipse 20% 32% at 62% 30%, transparent 0 58%, rgb(8 127 133 / 0.12) 59%, transparent 60%),
+    linear-gradient(90deg, transparent 49.7%, rgb(36 105 168 / 0.1) 50%, transparent 50.3%),
+    linear-gradient(0deg, transparent 49.7%, rgb(36 105 168 / 0.1) 50%, transparent 50.3%);
+  mask-image: radial-gradient(ellipse at 62% 45%, #000, transparent 72%);
+  animation: surface-anatomy 24s ease-in-out infinite alternate;
+}
+
+.clinical-surface--workflow .clinical-surface__schematic {
+  left: 4%;
+  right: 4%;
+  bottom: 16%;
+  height: 34px;
+  background:
+    radial-gradient(circle, rgb(8 127 133 / 0.34) 1.6px, transparent 2px) 0 50% / 14.28% 100% repeat-x,
+    linear-gradient(90deg, transparent, rgb(8 127 133 / 0.2) 8%, rgb(8 127 133 / 0.2) 92%, transparent) center / 100% 1px no-repeat;
+  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  animation: surface-breathe 9s ease-in-out infinite;
+}
+.clinical-surface--workflow .clinical-surface__schematic::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: var(--vn-teal);
+  box-shadow: 0 0 8px rgb(8 127 133 / 0.6);
+  animation: surface-travel-x 11s ease-in-out infinite;
+}
+
+.clinical-surface--timeline .clinical-surface__schematic {
+  top: 12%;
+  bottom: 12%;
+  left: 14px;
+  width: 1px;
+  background: repeating-linear-gradient(180deg, rgb(36 105 168 / 0.13) 0 1px, transparent 1px 9px);
+}
+.clinical-surface--timeline .clinical-surface__schematic::after {
+  content: '';
+  position: absolute;
+  left: -3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgb(8 127 133 / 0.4);
+  animation: surface-travel-y 13s ease-in-out infinite;
+}
+
+.clinical-surface--analytics .clinical-surface__schematic {
+  inset: auto 6% 8% 52%;
+  height: 46%;
+  background-image:
+    linear-gradient(90deg, rgb(36 105 168 / 0.12) 1px, transparent 1px),
+    linear-gradient(0deg, rgb(8 127 133 / 0.2) 1px, transparent 1px);
+  background-size: 12% 22%, 100% 22%;
+  mask-image: linear-gradient(90deg, transparent, #000 24%);
+  animation: surface-analytics 18s linear infinite;
+}
+
+.clinical-surface--illumination .clinical-surface__schematic {
+  inset: -40%;
+  background: radial-gradient(ellipse 55% 40% at 24% 28%, rgb(121 197 208 / 0.16), transparent 68%);
+  animation: surface-light-drift 22s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.clinical-surface--alert .clinical-surface__schematic {
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgb(8 127 133 / 0.14) 1px, transparent 1px) 0 0 / 100% 100% no-repeat,
+    repeating-linear-gradient(135deg, transparent 0 18px, rgb(36 105 168 / 0.05) 19px, transparent 20px);
+  mask-image: linear-gradient(165deg, #000, transparent 38%);
+  animation: surface-breathe 11s ease-in-out infinite;
+}
+
+/* Shared travelling illumination. */
+.clinical-surface__scan {
+  top: -20%;
+  bottom: -20%;
+  left: -35%;
+  width: 22%;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.42) 46%, rgb(121 197 208 / 0.16) 58%, transparent);
+  transform: skewX(-14deg);
+  animation: surface-scan 13s ease-in-out infinite;
+  opacity: 0.55;
+  will-change: transform;
+}
+
+/* Technical frame and corner assembly. */
+.clinical-surface__frame {
+  inset: 7px;
+  border: 1px solid rgb(120 153 176 / 0.2);
+  border-radius: max(4px, calc(18px - 7px));
+  background:
+    linear-gradient(90deg, var(--vn-teal), transparent) left top / 26px 1px no-repeat,
+    linear-gradient(180deg, var(--vn-teal), transparent) left top / 1px 22px no-repeat,
+    linear-gradient(270deg, var(--vn-steel), transparent) right bottom / 26px 1px no-repeat,
+    linear-gradient(0deg, var(--vn-steel), transparent) right bottom / 1px 22px no-repeat;
+  opacity: 0.42;
+}
+.clinical-surface__frame::before,
+.clinical-surface__frame::after {
+  content: '';
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  border: 1px solid rgb(8 127 133 / 0.4);
+}
+.clinical-surface__frame::before { top: 8px; right: 12px; }
+.clinical-surface__frame::after { bottom: 8px; right: 12px; opacity: 0.6; }
+
+.clinical-surface--hero .clinical-surface__grid,
+.clinical-surface--rich .clinical-surface__grid { opacity: 0.95; }
+
+/* Keyframes — transform/opacity only, so they stay compositor friendly. */
+@keyframes surface-grid-pan {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-66px, -44px, 0); }
+}
+@keyframes surface-scan {
+  0%, 8% { transform: translate3d(0, 0, 0) skewX(-14deg); opacity: 0; }
+  18% { opacity: 0.5; }
+  48% { transform: translate3d(620%, 0, 0) skewX(-14deg); opacity: 0.55; }
+  58%, 100% { transform: translate3d(620%, 0, 0) skewX(-14deg); opacity: 0; }
+}
+@keyframes surface-breathe {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 0.95; }
+}
+@keyframes surface-ecg-travel {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+@keyframes surface-ring {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes surface-thermal {
+  0% { transform: translate3d(-2%, 1%, 0) scale(1); }
+  50% { transform: translate3d(2%, -1.5%, 0) scale(1.04); }
+  100% { transform: translate3d(-1%, 2%, 0) scale(1.01); }
+}
+@keyframes surface-document {
+  0%, 100% { transform: translate3d(0, 10px, 0); opacity: 0.55; }
+  50% { transform: translate3d(-6px, -10px, 0); opacity: 0.9; }
+}
+@keyframes surface-document-scan {
+  0%, 10% { transform: translateY(0); opacity: 0; }
+  30% { opacity: 0.75; }
+  70% { transform: translateY(190px); opacity: 0.6; }
+  85%, 100% { transform: translateY(220px); opacity: 0; }
+}
+@keyframes surface-network {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(76px, 64px, 0); }
+}
+@keyframes surface-node {
+  0%, 100% { transform: translate3d(0, 0, 0); opacity: 0.35; }
+  25% { transform: translate3d(38px, 18px, 0); opacity: 0.85; }
+  50% { transform: translate3d(84px, -6px, 0); opacity: 0.5; }
+  75% { transform: translate3d(32px, 42px, 0); opacity: 0.8; }
+}
+@keyframes surface-anatomy {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(-10px, 8px, 0) scale(1.035); }
+}
+@keyframes surface-travel-x {
+  0%, 6% { transform: translateX(0); opacity: 0; }
+  15% { opacity: 0.8; }
+  85% { opacity: 0.8; }
+  95%, 100% { transform: translateX(calc(100% + 260px)); opacity: 0; }
+}
+@keyframes surface-travel-y {
+  0%, 8% { top: 0; opacity: 0; }
+  20% { opacity: 0.8; }
+  80% { opacity: 0.8; }
+  94%, 100% { top: 100%; opacity: 0; }
+}
+@keyframes surface-analytics {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(48px, 0, 0); }
+}
+@keyframes surface-light-drift {
+  0% { transform: translate3d(-4%, 2%, 0); }
+  100% { transform: translate3d(6%, -3%, 0); }
+}
+
+/* ------------------------------------------------------------
+   2. Panel and metric materials — no flat white rectangles
+   ------------------------------------------------------------ */
+.workspace .panel,
+.loading-view .panel,
+.workspace .monitor-canvas { isolation: isolate; }
+
+[data-vita-theme='light'] .workspace .panel,
+[data-vita-theme='light'] .loading-view .panel {
+  background:
+    linear-gradient(152deg, rgb(249 252 253 / 0.94) 0%, rgb(231 243 249 / 0.93) 52%, rgb(217 235 243 / 0.9) 100%);
+  border: 1px solid rgb(120 153 176 / 0.52);
+  box-shadow:
+    0 1px 2px rgb(22 52 73 / 0.05),
+    0 26px 52px -38px rgb(22 52 73 / 0.5),
+    inset 0 1px rgb(255 255 255 / 0.72);
+}
+[data-vita-theme='dark'] .workspace .panel {
+  background:
+    linear-gradient(152deg, rgb(14 32 49 / 0.95), rgb(12 32 44 / 0.94) 55%, rgb(14 40 49 / 0.92));
+  border-color: rgb(53 91 120 / 0.62);
+  box-shadow: 0 1px 2px #0005, 0 26px 54px -36px #000b, inset 0 1px rgb(255 255 255 / 0.045);
+}
+
+.workspace .panel > :not(.clinical-surface) { position: relative; }
+
+/* Metrics share a lighter ambient treatment so dense card grids do not
+   create one animation loop per card. */
+.workspace .metric,
+.vn-public .vn-preview-metrics > div {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-size: 185% 185%;
+}
+.workspace .metric::before {
+  content: '';
+  position: absolute;
+  inset: -45%;
+  z-index: -1;
+  background-image:
+    linear-gradient(90deg, var(--surface-grid) 1px, transparent 1px),
+    linear-gradient(0deg, var(--surface-grid) 1px, transparent 1px);
+  background-size: 18px 18px;
+  opacity: 0.5;
+  pointer-events: none;
+  animation: surface-grid-pan 38s linear infinite;
+  will-change: transform;
+}
+.workspace .metric > :not(.metric-instrument) { position: relative; }
+.metric-instrument {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 62px;
+  height: 62px;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.55;
+}
+.metric-instrument--oxygen {
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, rgb(8 127 133 / 0.3) 0deg 0.8deg, transparent 0.8deg 9deg);
+  mask-image: radial-gradient(circle, transparent 0 62%, #000 63% 92%, transparent 94%);
+  animation: surface-ring 40s linear infinite;
+  will-change: transform;
+}
+.metric-instrument--thermal {
+  background:
+    repeating-radial-gradient(circle at 70% 35%, transparent 0 7px, rgb(180 120 30 / 0.14) 8px, transparent 9px),
+    radial-gradient(circle at 70% 35%, rgb(8 127 133 / 0.14), transparent 68%);
+  animation: surface-thermal 20s ease-in-out infinite alternate;
+  will-change: transform;
+}
+[data-vita-theme='dark'] .metric-instrument { opacity: 0.4; }
+[data-vita-theme='dark'] .metric-instrument--thermal { background: repeating-radial-gradient(circle at 70% 35%, transparent 0 7px, rgb(251 191 36 / 0.14) 8px, transparent 9px); }
+
+/* Restrained interactive depth: featured panels only. Dense report tables,
+   forms and long text keep flat geometry. */
+@media (hover: hover) and (pointer: fine) {
+  .workspace :is(.priority-panel, .vital-panel, .briefings-panel, .upcoming-panel, .monitor-canvas, .intel-card, .journey-panel) {
+    transition: transform 220ms var(--surface-ease), box-shadow 220ms var(--surface-ease), border-color 200ms;
+  }
+  .workspace :is(.priority-panel, .vital-panel, .briefings-panel, .upcoming-panel, .monitor-canvas, .intel-card, .journey-panel):hover {
+    transform: perspective(1200px) rotateX(0.55deg) rotateY(-0.7deg) translateY(-2px);
+    box-shadow: 0 2px 4px rgb(22 52 73 / 0.06), 0 34px 62px -36px rgb(22 52 73 / 0.55), inset 0 1px rgb(255 255 255 / 0.75);
+  }
+  .workspace .clinical-metrics .metric:hover,
+  .workspace .vital-grid .metric:hover {
+    transform: perspective(900px) rotateX(1.2deg) rotateY(-1.4deg) translateY(-4px);
+  }
+  .workspace .button,
+  .workspace .icon-button,
+  .workspace .text-link {
+    transition: transform 150ms var(--surface-ease), background 150ms, border-color 150ms, color 150ms, box-shadow 150ms;
+  }
+  .workspace .button:hover,
+  .workspace .icon-button:hover { transform: translateY(-1px); }
+}
+
+/* ------------------------------------------------------------
+   3. Workspace shell: persistent living environment
+   ------------------------------------------------------------ */
+[data-vita-theme='light'] .workspace {
+  background:
+    radial-gradient(ellipse 60% 40% at 82% 4%, rgb(121 197 208 / 0.22), transparent 62%),
+    radial-gradient(ellipse 48% 38% at 10% 88%, rgb(8 127 133 / 0.1), transparent 66%),
+    linear-gradient(155deg, #dcebf5 0%, #e4f0f8 44%, #d6eaf3 100%);
+}
+[data-vita-theme='light'] .workspace .sidebar {
+  position: sticky;
+  background:
+    linear-gradient(168deg, #c3e1ee 0%, #d7ecf6 46%, #cbe6f1 100%);
+  border-right: 1px solid #a9cbdc;
+  box-shadow: inset -1px 0 rgb(255 255 255 / 0.6), 12px 0 40px -36px rgb(22 52 73 / 0.6);
+}
+.sidebar::before {
+  content: '';
+  position: absolute;
+  inset: -480px 0 0 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.42), transparent 26%),
+    repeating-linear-gradient(180deg, transparent 0 46px, rgb(36 105 168 / 0.06) 47px, transparent 48px);
+  mask-image: linear-gradient(180deg, #000, #000 68%, transparent);
+  animation: sidebar-scan 26s linear infinite;
+  will-change: transform;
+}
+@keyframes sidebar-scan {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, 480px, 0); }
+}
+.sidebar > * { position: relative; z-index: 1; }
+.sidebar nav a { transition: background 170ms, color 170ms, transform 170ms var(--surface-ease), box-shadow 170ms; }
+.sidebar nav a.current {
+  transition: background 220ms, color 220ms, box-shadow 220ms;
+}
+.sidebar nav a.current::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 5px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--role-accent, var(--vn-teal)), transparent);
+  opacity: 0.55;
+}
+.workbar { position: relative; }
+.route-sweep {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 20%;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 4;
+  transform: skewX(-10deg);
+  background: linear-gradient(100deg, transparent, rgb(121 197 208 / 0.16) 42%, rgb(255 255 255 / 0.3) 52%, transparent);
+}
+.workbar::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(8 127 133 / 0.5), transparent);
+  background-size: 220% 100%;
+  animation: workbar-signal 9s linear infinite;
+  pointer-events: none;
+}
+@keyframes workbar-signal {
+  from { background-position: 120% 0; }
+  to { background-position: -120% 0; }
+}
+
+/* Welcome compositions: continuously moving layered environment. */
+[data-vita-theme='light'] .workspace :is(.command-welcome, .patient-welcome) {
+  background-size: 165% 165%;
+}
+[data-vita-theme='light'] .workspace :is(.command-welcome, .patient-welcome)::before {
+  inset: -60px;
+  background-size: 20px 20px, 20px 20px;
+  animation: welcome-grid 34s linear infinite;
+  will-change: transform;
+}
+@keyframes welcome-grid {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-40px, -28px, 0); }
+}
+.command-welcome__signal,
+.patient-welcome .command-welcome__signal { opacity: 0.5; }
+
+/* Command sections: ambient schematic lanes rather than static grids. */
+.workspace .command-section::after {
+  inset: -48px;
+  background-size: 24px 24px, 24px 24px;
+  animation: command-grid 40s linear infinite;
+  will-change: transform;
+}
+@keyframes command-grid {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-24px, -24px, 0); }
+}
+.workspace .command-section__rule {
+  position: relative;
+  overflow: hidden;
+}
+.workspace .command-section__rule::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 30%;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.7), transparent);
+  animation: surface-travel-x 8s ease-in-out infinite;
+}
+
+/* Subtle lifecycle motion for queues, rows and task lanes. */
+.workspace .task-lane {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.workspace .task-lane::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, rgb(36 105 168 / 0.05) 1px, transparent 1px) 0 0 / 22px 22px,
+    linear-gradient(0deg, rgb(36 105 168 / 0.05) 1px, transparent 1px) 0 0 / 22px 22px;
+  animation: surface-grid-pan 50s linear infinite;
+  pointer-events: none;
+}
+.workspace .appointment {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.workspace .appointment::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -20%;
+  width: 18%;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.34), transparent);
+  animation: row-scan 12s ease-in-out infinite;
+  pointer-events: none;
+  z-index: -1;
+}
+@keyframes row-scan {
+  0%, 15% { transform: translateX(0); opacity: 0; }
+  35% { opacity: 1; }
+  85%, 100% { transform: translateX(720%); opacity: 0; }
+}
+
+/* Administrator operational summary */
+.admin-ops { margin-top: 4px; }
+.admin-ops__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 14px; }
+.admin-workload { border-top: 1px solid rgb(156 194 214 / 0.4); padding-top: 12px; }
+.admin-workload h3 { font-size: 0.86rem; margin-bottom: 6px; }
+@media (max-width: 900px) { .admin-ops__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Chart fidelity: real configured thresholds only. */
+.chart-threshold {
+  stroke: #a16207;
+  stroke-width: 1;
+  stroke-dasharray: 4 5;
+  opacity: 0.55;
+}
+.chart-scale-note {
+  margin-top: 4px;
+  font-size: 0.7rem;
+  color: var(--medical-muted, #4c6b7a);
+}
+[data-vita-theme='dark'] .chart-threshold { stroke: #fbbf24; opacity: 0.4; }
+
+/* Brand mark: a slow instrument-like illumination, never a replacement logo. */
+.vn-brand__mark { animation: brand-breathe 9s ease-in-out infinite; }
+@keyframes brand-breathe {
+  0%, 100% { filter: drop-shadow(0 0 0 rgb(8 127 133 / 0)); }
+  50% { filter: drop-shadow(0 0 6px rgb(8 127 133 / 0.22)); }
+}
+
+/* ------------------------------------------------------------
+   4. Patient Intelligence Journey
+   ------------------------------------------------------------ */
+.journey-panel { overflow: hidden; margin-block: 18px; }
+.journey { display: grid; gap: 16px; }
+.journey__rail {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  padding: 18px 4px 6px;
+}
+.journey__rail::before {
+  content: '';
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: 38px;
+  height: 1px;
+  background: linear-gradient(90deg, rgb(8 127 133 / 0.42), rgb(36 105 168 / 0.24) 55%, rgb(120 153 176 / 0.28));
+  background-size: 220% 100%;
+  animation: journey-line 12s linear infinite;
+}
+@keyframes journey-line {
+  from { background-position: 120% 0; }
+  to { background-position: -120% 0; }
+}
+.journey-stage {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 2px 4px 8px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--medical-muted, #4c6b7a);
+  text-align: center;
+  transition: background 170ms, border-color 170ms, transform 170ms var(--surface-ease);
+}
+.journey-stage:hover { background: rgb(240 247 252 / 0.6); border-color: rgb(156 194 214 / 0.4); transform: translateY(-1px); }
+.journey-stage__dot {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid rgb(120 153 176 / 0.55);
+  background: rgb(240 247 252 / 0.92);
+  color: var(--medical-muted, #4c6b7a);
+  box-shadow: 0 4px 10px -8px rgb(22 52 73 / 0.45);
+}
+.journey-stage[data-state='complete'] .journey-stage__dot {
+  border-color: rgb(8 127 133 / 0.6);
+  background: linear-gradient(150deg, #dff4ee, #eef9f6);
+  color: var(--medical-teal, #08746d);
+}
+.journey-stage[data-state='current'] .journey-stage__dot {
+  border-color: rgb(14 116 144 / 0.7);
+  background: linear-gradient(150deg, #e0f2fa, #eef8fd);
+  color: #0e7490;
+  animation: journey-pulse 3.4s ease-in-out infinite;
+}
+.journey-stage[data-state='unavailable'] .journey-stage__dot {
+  border-style: dashed;
+  opacity: 0.72;
+}
+@keyframes journey-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(14 116 144 / 0.22); }
+  50% { box-shadow: 0 0 0 6px rgb(14 116 144 / 0); }
+}
+.journey-stage strong { font-size: 0.76rem; line-height: 1.3; font-weight: 720; overflow-wrap: anywhere; }
+.journey-stage small { font-size: 0.67rem; line-height: 1.3; color: inherit; opacity: 0.8; }
+.journey-stage[aria-pressed='true'] { background: rgb(240 247 252 / 0.75); border-color: rgb(120 153 176 / 0.5); }
+.journey__detail {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid rgb(156 194 214 / 0.5);
+  border-radius: 12px;
+  background: linear-gradient(150deg, rgb(240 247 252 / 0.8), rgb(228 243 239 / 0.55));
+}
+.journey__detail-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.journey__detail-head strong { font: 740 0.95rem var(--font-heading); color: var(--medical-ink, #294c60); }
+.journey__state { font-size: 0.7rem; font-weight: 760; letter-spacing: 0.06em; text-transform: uppercase; }
+.journey__state[data-state='complete'] { color: var(--medical-teal, #08746d); }
+.journey__state[data-state='current'] { color: #0e7490; }
+.journey__state[data-state='pending'] { color: #8a6420; }
+.journey__state[data-state='unavailable'] { color: var(--medical-muted, #4c6b7a); }
+.journey__evidence { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.journey__evidence li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.42);
+  border: 1px solid rgb(156 194 214 / 0.34);
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+.journey__evidence small { color: var(--medical-muted, #4c6b7a); font-size: 0.72rem; white-space: nowrap; }
+.journey__note { font-size: 0.74rem; color: var(--medical-muted, #4c6b7a); }
+[data-vita-theme='dark'] .journey-stage__dot { background: #102a3a; border-color: #355b78; }
+[data-vita-theme='dark'] .journey-stage[data-state='complete'] .journey-stage__dot { background: #10312f; color: #5eead4; }
+[data-vita-theme='dark'] .journey__detail { background: rgb(14 32 49 / 0.7); border-color: #24405a; }
+[data-vita-theme='dark'] .journey__evidence li { background: rgb(16 38 56 / 0.6); border-color: #24405a; }
+
+/* ------------------------------------------------------------
+   5. Nexus Intelligence workspace
+   ------------------------------------------------------------ */
+.intel-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.intel-mode-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.intel-mode {
+  position: relative;
+  overflow: hidden;
+  padding: 13px;
+  border: 1px solid rgb(156 194 214 / 0.55);
+  border-radius: 12px;
+  background: linear-gradient(150deg, rgb(240 247 252 / 0.86), rgb(228 243 239 / 0.6));
+  display: grid;
+  gap: 4px;
+  align-content: start;
+}
+.intel-mode[data-state='live'] { border-color: rgb(8 127 133 / 0.5); background: linear-gradient(150deg, #e3f6f0, #effaf7); }
+.intel-mode[data-state='configured'] { border-color: rgb(36 105 168 / 0.42); }
+.intel-mode[data-state='offline'] { opacity: 0.86; }
+.intel-mode strong { font-size: 0.82rem; }
+.intel-mode small { font-size: 0.72rem; line-height: 1.4; color: var(--medical-muted, #4c6b7a); }
+.intel-mode__dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; background: #7899b0; }
+.intel-mode[data-state='live'] .intel-mode__dot { background: #087f85; box-shadow: 0 0 0 3px rgb(8 127 133 / 0.14); }
+.intel-mode[data-state='configured'] .intel-mode__dot { background: #2469a8; }
+.intel-grid { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr); gap: 16px; align-items: start; }
+.intel-card { position: relative; }
+.intel-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+.intel-output {
+  position: relative;
+  margin-top: 12px;
+  padding: 14px;
+  border: 1px solid rgb(156 194 214 / 0.5);
+  border-radius: 12px;
+  background: linear-gradient(150deg, rgb(232 245 249 / 0.82), rgb(228 243 239 / 0.58));
+  overflow-wrap: anywhere;
+}
+.intel-output__head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.intel-output p { white-space: pre-wrap; line-height: 1.6; font-size: 0.86rem; }
+.intel-output[lang='kn'] p { line-height: 1.75; }
+.intel-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid rgb(120 153 176 / 0.5);
+  font-size: 0.68rem;
+  font-weight: 760;
+  letter-spacing: 0.04em;
+  background: rgb(255 255 255 / 0.5);
+  color: var(--medical-graphite, #263f50);
+}
+.intel-source[data-source='gemini'] { border-color: rgb(8 127 133 / 0.55); color: #075e58; background: #e3f6f0; }
+.intel-source[data-source='rule-based'] { border-color: rgb(36 105 168 / 0.4); color: #22527f; background: #eaf3fb; }
+.intel-source[data-source='config'] { border-color: rgb(120 153 176 / 0.55); color: #3f6178; }
+.intel-source[data-source='unavailable'] { border-color: rgb(150 120 70 / 0.4); color: #7a5a20; background: #fbf3e2; }
+.intel-processing {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.8rem;
+  color: var(--medical-muted, #4c6b7a);
+}
+.intel-processing i {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid rgb(8 127 133 / 0.2);
+  border-top-color: var(--medical-teal, #08746d);
+  animation: intel-spin 0.9s linear infinite;
+}
+@keyframes intel-spin { to { transform: rotate(360deg); } }
+.intel-facts { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+.intel-facts li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 8px; border-radius: 7px; background: rgb(255 255 255 / 0.4); font-size: 0.78rem; }
+.intel-facts b { font-variant-numeric: tabular-nums; text-align: right; overflow-wrap: anywhere; }
+.intel-mode small { overflow-wrap: anywhere; }
+.intel-note {
+  margin-top: 10px;
+  padding: 9px 11px;
+  border-left: 2px solid rgb(120 153 176 / 0.55);
+  background: rgb(240 247 252 / 0.5);
+  border-radius: 0 8px 8px 0;
+  font-size: 0.76rem;
+  color: var(--medical-muted, #4c6b7a);
+  overflow-wrap: anywhere;
+}
+[data-vita-theme='dark'] .intel-mode,
+[data-vita-theme='dark'] .intel-output { background: rgb(14 32 49 / 0.7); border-color: #24405a; }
+[data-vita-theme='dark'] .intel-output { background: rgb(12 30 44 / 0.8); }
+[data-vita-theme='dark'] .intel-facts li { background: rgb(16 38 56 / 0.6); }
+[data-vita-theme='dark'] .intel-note { background: rgb(14 32 49 / 0.6); }
+[data-vita-theme='dark'] .intel-source { background: rgb(12 30 44 / 0.86); color: #cfe6f2; border-color: #355b78; }
+[data-vita-theme='dark'] .intel-source[data-source='gemini'] { background: #10312f; color: #7ff0df; border-color: #2f5b63; }
+[data-vita-theme='dark'] .intel-source[data-source='rule-based'] { background: #112b3d; color: #bfdbfe; border-color: #31566e; }
+[data-vita-theme='dark'] .journey__state[data-state='current'] { color: #7dd3fc; }
+[data-vita-theme='dark'] .journey__evidence small { color: #9fb3c8; }
+
+/* Dialogs are major surfaces too: one restrained scanning layer. */
+.workspace .dialog { isolation: isolate; overflow: hidden; }
+.workspace .dialog::before {
+  content: '';
+  position: absolute;
+  inset: -30% -10%;
+  z-index: -1;
+  background-image:
+    linear-gradient(90deg, rgb(36 105 168 / 0.06) 1px, transparent 1px),
+    linear-gradient(0deg, rgb(36 105 168 / 0.06) 1px, transparent 1px);
+  background-size: 20px 20px;
+  animation: surface-grid-pan 46s linear infinite;
+  pointer-events: none;
+}
+.workspace .dialog::after {
+  content: '';
+  position: absolute;
+  top: -25%;
+  bottom: -25%;
+  left: -20%;
+  width: 18%;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.36), transparent);
+  transform: skewX(-14deg);
+  animation: surface-scan 15s ease-in-out infinite;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Processing and loading states: real state only, never fabricated percentages. */
+.workspace .skeleton {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(90deg, rgb(198 226 238 / 0.35), rgb(240 247 252 / 0.9), rgb(198 226 238 / 0.35));
+  background-size: 220% 100%;
+  animation: skeleton-sweep 1.6s linear infinite;
+}
+@keyframes skeleton-sweep {
+  from { background-position: 120% 0; }
+  to { background-position: -120% 0; }
+}
+
+/* ------------------------------------------------------------
+   6. Public site — living surfaces behind every feature block
+   ------------------------------------------------------------ */
+.vn-public .vn-challenge,
+.vn-public .vn-role-card,
+.vn-public .vn-role-preview,
+.vn-public .vn-language-panel,
+.vn-public .vn-faq-item,
+.vn-public .vn-trust__rows > div,
+.vn-public .vn-story__visual,
+.vn-public .vn-final .vn-container {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.vn-public :is(.vn-challenge, .vn-role-preview, .vn-language-panel, .vn-faq-item, .vn-trust__rows > div) {
+  background: linear-gradient(152deg, rgb(249 252 253 / 0.94) 0%, rgb(232 244 249 / 0.9) 58%, rgb(222 240 247 / 0.86) 100%);
+}
+.vn-public :is(.vn-challenge, .vn-role-preview, .vn-language-panel, .vn-faq-item, .vn-trust__rows > div)::before {
+  content: '';
+  position: absolute;
+  inset: -40%;
+  z-index: -1;
+  background-image:
+    linear-gradient(90deg, rgb(36 105 168 / 0.07) 1px, transparent 1px),
+    linear-gradient(0deg, rgb(36 105 168 / 0.07) 1px, transparent 1px);
+  background-size: 20px 20px;
+  opacity: 0.6;
+  pointer-events: none;
+  animation: surface-grid-pan 42s linear infinite;
+}
+.vn-public :is(.vn-challenge, .vn-role-preview, .vn-language-panel, .vn-trust__rows > div)::after {
+  content: '';
+  position: absolute;
+  top: -25%;
+  bottom: -25%;
+  left: -20%;
+  width: 16%;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.5), transparent);
+  transform: skewX(-14deg);
+  animation: surface-scan 16s ease-in-out infinite;
+  pointer-events: none;
+  z-index: -1;
+}
+.vn-public .vn-role-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(circle at 90% 18%, rgb(121 197 208 / 0.2), transparent 46%),
+    linear-gradient(120deg, transparent, rgb(8 127 133 / 0.05));
+  pointer-events: none;
+}
+.vn-public .vn-role-card:hover::before { animation: surface-breathe 4s ease-in-out infinite; }
+.vn-public .vn-login-role {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  transition: transform 220ms var(--surface-ease), box-shadow 220ms, border-color 200ms, background 200ms;
+}
+.vn-public .vn-login-role::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(115deg, transparent 20%, rgb(121 197 208 / 0.16) 44%, rgb(8 127 133 / 0.08) 56%, transparent 78%);
+  background-size: 240% 100%;
+  animation: role-sheen 14s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes role-sheen {
+  0%, 12% { background-position: 130% 0; opacity: 0.4; }
+  50% { opacity: 0.9; }
+  88%, 100% { background-position: -130% 0; opacity: 0.4; }
+}
+.vn-public.vn-login .vn-login__content { position: relative; isolation: isolate; }
+.vn-public.vn-login .vn-login__content::before {
+  content: '';
+  position: absolute;
+  inset: -30% -20%;
+  z-index: -1;
+  background-image:
+    linear-gradient(90deg, rgb(36 105 168 / 0.06) 1px, transparent 1px),
+    linear-gradient(0deg, rgb(36 105 168 / 0.06) 1px, transparent 1px);
+  background-size: 22px 22px;
+  opacity: 0.5;
+  animation: surface-grid-pan 50s linear infinite;
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .vn-public .vn-login-role:hover,
+  .vn-public .vn-role-card:hover {
+    transform: perspective(900px) rotateX(1.1deg) rotateY(-1.4deg) translateY(-4px);
+  }
+  .vn-public .vn-btn:hover { transform: translateY(-2px); }
+}
+.vn-public .vn-story__section {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.vn-public .vn-story__section::before {
+  content: '';
+  position: absolute;
+  inset: -40%;
+  z-index: -1;
+  background-image:
+    linear-gradient(90deg, rgb(36 105 168 / 0.055) 1px, transparent 1px),
+    linear-gradient(0deg, rgb(36 105 168 / 0.055) 1px, transparent 1px);
+  background-size: 26px 26px;
+  opacity: 0.55;
+  animation: surface-grid-pan 56s linear infinite;
+  pointer-events: none;
+}
+.vn-public .vn-story__section > * { position: relative; z-index: 1; }
+.vn-public .vn-workflow {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.vn-public .vn-workflow::after {
+  content: '';
+  position: absolute;
+  top: -25%;
+  bottom: -25%;
+  left: -20%;
+  width: 16%;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.4), transparent);
+  transform: skewX(-14deg);
+  animation: surface-scan 18s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+.vn-public .vn-workflow > * { position: relative; z-index: 1; }
+.vn-public .vn-story__visual {
+  background-size: 165% 165%;
+}
+.vn-public .vn-story__visual::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(90deg, rgb(36 105 168 / 0.07) 1px, transparent 1px),
+    linear-gradient(0deg, rgb(36 105 168 / 0.07) 1px, transparent 1px);
+  background-size: 18px 18px;
+  opacity: 0.55;
+  animation: surface-grid-pan 36s linear infinite;
+  pointer-events: none;
+}
+.vn-public .vn-faq-item::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, transparent, rgb(8 127 133 / 0.045));
+  animation: surface-breathe 12s ease-in-out infinite;
+  pointer-events: none;
+}
+.vn-public .vn-final .vn-container { z-index: 1; }
+.vn-public .vn-hero__art { position: relative; isolation: isolate; }
+.vn-public .vn-hero__art::after {
+  content: '';
+  position: absolute;
+  inset: -8% -4%;
+  z-index: -1;
+  background:
+    radial-gradient(circle at 78% 30%, rgb(121 197 208 / 0.2), transparent 54%),
+    radial-gradient(circle at 30% 70%, rgb(8 127 133 / 0.1), transparent 58%);
+  animation: surface-light-drift 18s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------
+   7. Kannada typography, layout and overflow contract
+   ------------------------------------------------------------ */
+html[lang='kn'] :is(.workspace, .vn-public, .loading-view) {
+  font-family: var(--font-kannada), var(--font-body);
+  letter-spacing: 0;
+}
+html[lang='kn'] :is(.workspace, .vn-public, .loading-view) :is(h1, h2, h3, h4, h5, h6, strong, b, .button, .badge, .segment button, .sidebar nav a, .sidebar-role, .metric strong, .page-heading, .eyebrow, .vn-eyebrow, .section-index, .technical-label, .vn-hero h1, .vn-section-heading h2) {
+  font-family: var(--font-kannada), var(--font-body);
+  letter-spacing: 0 !important;
+  text-transform: none;
+}
+html[lang='kn'] :is(.workspace, .vn-public) :is(h1, h2, h3) { line-height: 1.38; }
+html[lang='kn'] :is(.workspace, .vn-public) :is(p, li, label, small, button, a, td, th, .badge, .record-main, .queue-row > div) {
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+html[lang='kn'] .workspace :is(input, select, textarea, button, .badge, .segment button) { letter-spacing: 0; }
+html[lang='kn'] :is(.workspace, .vn-public, .loading-view) * { text-transform: none !important; }
+html[lang='kn'] .page-heading h1 { font-size: clamp(1.7rem, 2.7vw, 2.45rem); padding-bottom: 0.28em; }
+html[lang='kn'] .page-heading__line { padding-bottom: 0.04em; }
+html[lang='kn'] .page-heading__mask { padding-bottom: 0.3em; }
+html[lang='kn'] .technical-label,
+html[lang='kn'] .page-heading .eyebrow { letter-spacing: 0.02em; }
+html[lang='kn'] .sidebar nav a,
+html[lang='kn'] .sidebar-bottom :is(a, button) {
+  white-space: normal;
+  line-height: 1.38;
+  padding-block: 9px;
+}
+html[lang='kn'] .sidebar-role { font-size: 0.78rem; letter-spacing: 0; }
+html[lang='kn'] .workspace:not(.is-compact) { grid-template-columns: 270px minmax(0, 1fr); }
+html[lang='kn'] .workspace:not(.is-compact) .workspace-backdrop { left: 270px; }
+html[lang='kn'] .workspace .button { white-space: normal; line-height: 1.4; }
+html[lang='kn'] .workspace .segment button { white-space: normal; }
+html[lang='kn'] .workspace .metric strong { font-size: 1.65rem; line-height: 1.2; }
+html[lang='kn'] .workspace .badge { max-width: 100%; white-space: normal; }
+html[lang='kn'] .workspace :is(.panel-head, .record-end, .journey__evidence li, .intel-output__head) { flex-wrap: wrap; }
+html[lang='kn'] .workspace :is(.data-table th, .data-table td) { line-height: 1.5; vertical-align: top; }
+html[lang='kn'] .workspace .calendar-grid strong { font-size: 0.7rem; line-height: 1.3; }
+html[lang='kn'] .workspace .stages { line-height: 1.4; }
+html[lang='kn'] .vn-public .vn-hero h1 { font-size: clamp(2.4rem, 4.6vw, 4.4rem); line-height: 1.3; }
+html[lang='kn'] .vn-public .vn-hero h1 em { max-width: none; }
+html[lang='kn'] .vn-public .vn-header__links a { letter-spacing: 0; }
+html[lang='kn'] .vn-public .vn-btn { white-space: normal; line-height: 1.4; }
+html[lang='kn'] .vn-public .vn-login-role strong { font-size: 1rem; line-height: 1.4; }
+html[lang='kn'] .vn-public .vn-role-preview h3,
+html[lang='kn'] .vn-public .vn-section-heading h2 { line-height: 1.45; }
+html[lang='kn'] .workspace .queue-row > div,
+html[lang='kn'] .workspace .record-main,
+html[lang='kn'] .workspace .callout { min-width: 0; }
+html[lang='kn'] .workspace .trend-svg text,
+html[lang='kn'] .workspace .chart-summary,
+html[lang='kn'] .workspace .chart-data,
+html[lang='kn'] .workspace .chart-scale-note { font-family: var(--font-kannada), var(--font-body); letter-spacing: 0; }
+html[lang='kn'] .workspace .metric > span:not(.metric-icon),
+html[lang='kn'] .workspace .metric small { line-height: 1.45; }
+html[lang='kn'] .workspace .panel-head h2 { line-height: 1.4; }
+html[lang='kn'] :is(.journey__state, .intel-source, .chart-unit) { letter-spacing: 0; }
+
+@media (max-width: 980px) {
+  html[lang='kn'] .workspace:not(.is-compact) { grid-template-columns: 1fr; }
+  html[lang='kn'] .workspace:not(.is-compact) .workspace-backdrop { left: 0; }
+}
+@media (max-width: 1180px) {
+  html[lang='kn'] .vn-public .vn-header__inner { flex-wrap: wrap; row-gap: 8px; }
+  html[lang='kn'] .vn-public .vn-header__links { order: 3; width: 100%; flex-wrap: wrap; justify-content: flex-start; }
+  html[lang='kn'] .vn-public .vn-header__links a { white-space: normal; }
+}
+
+/* ------------------------------------------------------------
+   8. Responsive adjustments
+   ------------------------------------------------------------ */
+@media (max-width: 1100px) {
+  .intel-intro, .intel-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 820px) {
+  .journey__rail { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 10px; }
+  .journey__rail::before { display: none; }
+  .intel-mode-strip { grid-template-columns: 1fr; }
+  .clinical-surface__scan { animation-duration: 18s; }
+  .clinical-surface__grid { animation-duration: 64s; }
+}
+@media (max-width: 580px) {
+  .journey__rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .journey__evidence li { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .clinical-surface__signal { display: none; }
+  .clinical-surface__schematic { animation: none; opacity: 0.5; }
+  .clinical-surface__frame { display: none; }
+  .clinical-surface__scan { opacity: 0.35; }
+  .metric-instrument { opacity: 0.42; }
+  .intel-facts li { flex-wrap: wrap; }
+  .intel-output { padding: 11px; }
+  .admin-workload .intel-facts li { flex-wrap: wrap; }
+}
+
+/* ------------------------------------------------------------
+   9. Motion preferences and lifecycle pauses
+   ------------------------------------------------------------ */
+[data-ambient='off'],
+[data-ambient='off'] *,
+[data-ambient='off']::before,
+[data-ambient='off']::after,
+[data-ambient='off'] *::before,
+[data-ambient='off'] *::after {
+  animation-play-state: paused !important;
+}
+
+html[data-ambient='paused'] *,
+html[data-ambient='paused'] *::before,
+html[data-ambient='paused'] *::after {
+  animation-play-state: paused !important;
+}
+
+:root[data-vita-motion='off'] *,
+:root[data-vita-motion='off'] *::before,
+:root[data-vita-motion='off'] *::after {
+  animation: none !important;
+}
+:root[data-vita-motion='off'] .clinical-surface__scan { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+  }
+  .clinical-surface__scan { opacity: 0; }
+  .clinical-surface__signal { opacity: 0.2; }
+  .workspace .button:hover,
+  .workspace .icon-button:hover,
+  .workspace :is(.priority-panel, .vital-panel, .briefings-panel, .upcoming-panel, .monitor-canvas, .intel-card, .journey-panel):hover,
+  .workspace :is(.clinical-metrics, .vital-grid) .metric:hover,
+  .vn-public .vn-login-role:hover { transform: none; }
+}
+
+/* Dark surfaces keep the same motion but a quieter material. */
+[data-vita-theme='dark'] .clinical-surface__material {
+  background:
+    radial-gradient(125% 95% at 8% 0%, rgb(96 165 250 / 0.06), transparent 58%),
+    linear-gradient(142deg, rgb(34 211 238 / 0.04), rgb(96 165 250 / 0.05) 55%, rgb(45 212 191 / 0.04));
+}
+[data-vita-theme='dark'] .clinical-surface__grid {
+  --surface-grid: rgb(96 165 250 / 0.07);
+}
+[data-vita-theme='dark'] .clinical-surface__frame {
+  border-color: rgb(96 165 250 / 0.2);
+  opacity: 0.35;
+}
+[data-vita-theme='dark'] .clinical-surface__scan { opacity: 0.22; }

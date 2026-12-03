@@ -55,6 +55,22 @@ const read=(cookie)=>call('/api/workspace',{cookie});
 const act=(cookie,action,details={})=>call('/api/actions',{method:'POST',cookie,body:{action,...details}});
 const day=()=>new Date(Date.now()+86_400_000).toISOString();
 
+test('intelligence status is authenticated and never exposes a credential',async()=>{
+  assert.equal((await call('/api/intelligence')).status,401);
+  const doctor=await enter('doctor');
+  const result=await call('/api/intelligence',{cookie:doctor});
+  assert.equal(result.status,200);
+  assert.equal(typeof result.output.providerConfigured,'boolean');
+  assert.ok(['gemini-configured','rule-based'].includes(result.output.mode));
+  assert.ok(!('apiKey' in result.output)&&!('key' in result.output)&&!('token' in result.output));
+  const admin=await enter('admin');
+  const workspace=(await read(admin)).output;
+  assert.equal(typeof workspace.operational.openTasks,'number');
+  assert.equal(typeof workspace.operational.openAlerts,'number');
+  assert.equal(typeof workspace.operational.pendingReports,'number');
+  assert.equal(typeof workspace.operational.unassignedPatients,'number');
+});
+
 test('sessions and assignments enforce role and patient boundaries',async()=>{
   assert.equal((await read()).status,401);
   assert.equal((await call('/api/session',{method:'POST',body:{role:'superuser'}})).status,400);

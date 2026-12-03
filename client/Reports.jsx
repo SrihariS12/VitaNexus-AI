@@ -28,8 +28,8 @@ export function Reports({data,patientId,setPatient,action,refresh,notify,initial
   const [preview,setPreview]=useState(false);
   async function upload(e) {
     e.preventDefault();
-    if(!file) return setFormError('Choose a synthetic report to upload.');
-    if(file.size>4*1024*1024) return setFormError('Reports must be 4 MB or smaller.');
+    if(!file) return setFormError(t('Choose a synthetic report to upload.'));
+    if(file.size>4*1024*1024) return setFormError(t('Reports must be 4 MB or smaller.'));
     const form=e.currentTarget;
     const payload=new FormData(form);
     payload.set('file',file);
@@ -37,7 +37,7 @@ export function Reports({data,patientId,setPatient,action,refresh,notify,initial
     setBusy(true);setFormError('');
     try {
       const output=await request('/api/reports',{method:'POST',body:payload});
-      setSelected(output.id);setFile(null);form.reset();notify('Report extracted and ready for review.');
+      setSelected(output.id);setFile(null);form.reset();notify(t('Report extracted and ready for review.'));
       await refresh().catch(()=>{});
     } catch(error){setFormError(error.message);} finally{setBusy(false);}
   }
@@ -46,15 +46,15 @@ export function Reports({data,patientId,setPatient,action,refresh,notify,initial
       <form onSubmit={upload} className="report-upload">
         <label className={'drop-zone'+(drag?' is-dragging':'')} onDragOver={e=>{e.preventDefault();setDrag(true);}} onDragLeave={()=>setDrag(false)}
           onDrop={e=>{e.preventDefault();setDrag(false);setFile(e.dataTransfer.files[0]||null);}}>
-          <UploadCloud size={23} aria-hidden="true"/><strong>{file?.name||t('Drop a report here or choose a file')}</strong><input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png,.txt" aria-label="Select report file" onChange={e=>setFile(e.target.files[0]||null)}/>
+          <UploadCloud size={23} aria-hidden="true"/><strong>{file?.name||t('Drop a report here or choose a file')}</strong><input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png,.txt" aria-label={t('Select report file')} onChange={e=>setFile(e.target.files[0]||null)}/>
         </label>
-        <div className="stack"><label>{t('Report title (optional)')}<input name="title" maxLength="160" placeholder="e.g. Complete blood count"/></label>
+        <div className="stack"><label>{t('Report title (optional)')}<input name="title" maxLength="160" placeholder={t('e.g. Complete blood count')}/></label>
         <button disabled={!patientId||busy} className="button primary"><UploadCloud size={16}/>{busy?t('Extracting report…'):t('Upload and extract')}</button>
         <p className="inline-meta muted">{t('Try an example.')} <a className="text-link" href="/samples/complete-blood-count.txt" download>{t('CBC text')}</a> · <a className="text-link" href="/samples/metabolic-panel.pdf" download>{t('Metabolic PDF')}</a> · <a className="text-link" href="/samples/kidney-panel.png" download>{t('Kidney PNG')}</a></p></div>
       </form><FormError message={formError}/>{busy&&<div className="skeleton" role="status" aria-label={t('Extracting report…')}/>}
     </Panel></>;
-  return <><PageHeading eyebrow={patient?t('YOUR HEALTH RECORD'):'MEDICAL REPORT ANALYZER'} title={patient?t('Medical reports'):'Medical report analyzer'}
-    description={patient?t('Read reviewed results, explanations and comparable report trends.'):'Extract values and printed reference intervals, then verify each finding before sharing.'}/>
+  return <><PageHeading eyebrow={patient?t('YOUR HEALTH RECORD'):t('MEDICAL REPORT ANALYZER')} title={patient?t('Medical reports'):t('Medical report analyzer')}
+    description={patient?t('Read reviewed results, explanations and comparable report trends.'):t('Extract values and printed reference intervals, then verify each finding before sharing.')}/>
     <div className="report-layout report-workbench"><aside className="report-rail">{uploadPanel}
       <Panel title={patient?t('Reviewed reports'):t('Patient reports')}>
         {reports.length?reports.map(r=><RecordRow key={r.id} title={displayRecordTitle(r.title,t)} detail={date(r.createdAt)} onClick={()=>setSelected(r.id)}
@@ -93,7 +93,7 @@ function referenceLabel({low,high,uncertain}, t=translate('en')) {
 }
 
 function ResultTable({results,t=translate('en')}) {
-  if(!results.length)return <Empty>No structured results were extracted.</Empty>;
+  if(!results.length)return <Empty>{t('No structured results were extracted.')}</Empty>;
   return <div className="table-wrap"><table className="data-table">
     <thead><tr><th>{t('Test')}</th><th>{t('Result')}</th><th>{t('Report interval')}</th><th>{t('Status')}</th></tr></thead>
     <tbody>{results.map((r,i)=><tr key={r.id??i}><td>{r.name}{r.page&&<small>{t('Page')} {r.page}</small>}</td><td>{r.value??'—'} {r.unit}</td>
@@ -171,8 +171,10 @@ function Explanation({report,language,action,patient}) {
       <button type="button" className="button primary" data-action="explain" disabled={busy} onClick={generate}>{t(busy?'Preparing explanation…':'Explain report')}</button>
       {result&&window.speechSynthesis&&<button type="button" className="button secondary" onClick={narrate}><Volume2 size={16}/>{t(speaking?'Stop narration':'Read aloud')}</button>}</div>
     <FormError message={error}/>
-    {result&&<div className="explanation-text"><Badge tone="teal">{t(result.source==='gemini'?'Gemini-generated explanation':'Rule-based explanation')}</Badge>
-      <p lang={selected==='kn'?'kn':'en'}>{result.text}</p></div>}
+    {busy&&<div className="intel-processing" role="status"><i aria-hidden="true"/><span>{t('Preparing explanation…')}</span></div>}
+    {result&&<div className="explanation-text" aria-live="polite"><Badge tone={result.source==='gemini'?'teal':'blue'}>{t(result.source==='gemini'?'Live model-assisted explanation':'Rule-based explanation')}</Badge>
+      <p lang={selected==='kn'?'kn':'en'}>{result.text}</p>
+      {result.limited&&<p className="inline-meta muted">{t('The live provider request limit was reached, so this explanation was produced by deterministic rules.')}</p>}</div>}
   </section>;
 }
 

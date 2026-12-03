@@ -29,13 +29,22 @@ Run `npm.cmd run dev` from the project folder. Vite refreshes the interface afte
 | Role cards and demo entry | [client/Landing.jsx](client/Landing.jsx) — `DemoWorkspace`, `vn-login__role` |
 | Obsolete account routes | [client/main.jsx](client/main.jsx) — `accountMode` redirects to `/demo` |
 | Motion timings | [client/brand.js](client/brand.js) — `MOTION`; landing GSAP durations in `usePublicMotion` |
+| Reusable animated panel surface | [client/ClinicalSurface.jsx](client/ClinicalSurface.jsx) — `ClinicalSurface`, `surfaceVariantFor` |
+| Panel surface assignment | [client/shared.jsx](client/shared.jsx) — `Panel`, `surface` prop |
+| Offscreen/hidden-tab motion pausing | [client/Ambient.jsx](client/Ambient.jsx) — `useAmbientDirector` |
+| Living materials, motion families, Kannada layout | [client/living-surfaces.css](client/living-surfaces.css) — `clinical-surface`, `journey`, `intel`, `html[lang='kn']` |
+| Patient Intelligence Journey derivation | [client/journey.js](client/journey.js) — `deriveJourney`, `JOURNEY_STAGES` |
+| Journey presentation | [client/Journey.jsx](client/Journey.jsx) — `PatientIntelligenceJourney` |
+| Nexus Intelligence workspace | [client/Intelligence.jsx](client/Intelligence.jsx) — `Intelligence`; route in `client/main.jsx` and `client/navigation.js` |
+| Provider status and request budget | [server/api.js](server/api.js) — `/api/intelligence`, `allowModelRequest` |
+| Server/transport message localisation | [client/messages.js](client/messages.js) — `localizeServerMessage`, `localizeClinicalDetail` |
 | Synthetic monitoring cadence | [server/monitoring.js](server/monitoring.js) — `simulationTick` (interface refresh is 1 s) |
 
 The medical background is layered: CSS/SVG graph paper, technical corner marks, a travelling ECG signal, and a restrained scan line. All decorative layers use `pointer-events: none`. The ECG is branding, not a vital-sign chart; the real synthetic trend chart remains in `client/Chart.jsx`.
 
 Account sign-in, registration and recovery are not part of this prototype. `/login`, `/register` and `/recovery` resolve to the demo role picker. If an identity provider is added later, replace the `accountMode` redirect and add a server-side auth adapter; do not re-enable inert forms.
 
-Kannada is stored per demo account on the server and in `localStorage` for the public site. A language change updates the subscribed UI immediately. Free-text clinical records, uploaded report content, server validation messages, and PDF/SBAR source text may legitimately remain English.
+Kannada is stored per demo account on the server and in `localStorage` for the public site. A language change updates the subscribed UI immediately. Application-controlled labels, navigation, validation messages and the stable set of server errors are translated at the presentation layer. Free-text clinical records, uploaded report content, original clinical source text and unknown server messages may legitimately remain English; the interface states this limitation. Kannada uses the local Noto Sans Kannada/Nirmala UI/Tunga stack, zero letter spacing, taller line heights and wrapping navigation rather than clipping. Add new interface strings to both the component and the `kn` dictionary in [client/i18n.js](client/i18n.js); `tests/i18n.test.js` fails when a literal `t('...')` key has no Kannada entry.
 
 | Change | File and current line | Search for |
 | --- | --- | --- |

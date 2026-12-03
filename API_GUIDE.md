@@ -7,11 +7,12 @@ The local API shares the portal's origin. The default base URL is `http://127.0.
 | `GET /api/session` | Session cookie, if present | `200 { user }`, where `user` is null when signed out |
 | `POST /api/session` | JSON `{ "role": "doctor" }`. Other roles are `nurse`, `patient` and `admin`. | `200 { user }` and demo session cookie |
 | `DELETE /api/session` | Session cookie | `200 { signedOut: true }` and cookie cleared |
-| `GET /api/workspace` | Session cookie | `200` with role-scoped current records |
+| `GET /api/workspace` | Session cookie | `200` with role-scoped current records. Administrators also receive `operational` workflow totals: open tasks, open alerts, pending reports and unassigned patients. |
+| `GET /api/intelligence` | Session cookie | `200 { providerConfigured, model, mode, note }`. Reports configuration only; it never exposes a credential and never claims a live response. |
 | `POST /api/actions` | Action-specific JSON | `200` with `{ id }`, `{ reset: true }` or an empty object |
 | `POST /api/reports` | Multipart fields `patientId`, `title` and `file`. Upload limit 4 MB. | `201 { id }` with a report awaiting review |
 | `GET /api/reports/:id/file` | Authorized report ID | `200` with original bytes and file content type |
-| `POST /api/reports/:id/explanation` | JSON `{ "language": "en" }` or `{ "language": "kn" }` | `200 { source, text }` for a reviewed report |
+| `POST /api/reports/:id/explanation` | JSON `{ "language": "en" }` or `{ "language": "kn" }` | `200 { source, text, limited? }` for a reviewed report. `source` is `gemini` only when a live model produced the curated phrasing choice; otherwise it is `rule-based`. |
 
 Clinicians see active assigned patients. Patients see only their own patient-facing records and reviewed reports. Administrators manage patient and staff registrations and assignments and see audit event metadata. Clinical document and alert details stay in the assigned clinician workspace.
 
@@ -22,7 +23,7 @@ Include the fields shown after `action`. A question mark marks an optional field
 | Action | Fields and behavior |
 | --- | --- |
 | `record-vital` | `patientId`, `hr` (bpm), `spo2` (%), `temp` (°C). Records source `manual`. |
-| `start-simulator` | `patientId`, `scenario`, `intervalSeconds` (2–120), `hr?`, `spo2?`, `temp?`. Choose `stable`, `deterioration`, `recovery`, `missing` or `custom`. Custom requires all three vitals. |
+| `start-simulator` | `patientId`, `scenario`, `intervalSeconds` (1–120), `hr?`, `spo2?`, `temp?`. Choose `stable`, `deterioration`, `recovery`, `missing` or `custom`. Custom requires all three vitals. |
 | `stop-simulator` | `patientId`. Stops generating synthetic readings for that patient. |
 | `change-rules` | `rules`, from the current workspace. Doctor role. |
 | `transition-alert` | `alertId`, `stage`, `assigneeId?`, `note?`, `dueAt?`. Uses the full stage labels below. |
@@ -68,7 +69,7 @@ Errors return a JSON `error` message. Common statuses are `400` for validation, 
 | `GEMINI_API_KEY` | Optional, separately provisioned application credential |
 | `GEMINI_MODEL` | Optional Gemini model selection |
 
-Keep the application provider credential server-side. With the key unset or provider unavailable, the explanation endpoint uses the labelled local fallback.
+Keep the application provider credential server-side. With the key unset or provider unavailable, the explanation endpoint uses the labelled local fallback. A newly generated explanation is cached by report ID, report version and language. Uncached model requests are bounded per signed-in user and globally per hour; when the budget is exhausted the endpoint returns a rule-based explanation with `limited: true`. The model never receives patient identifiers, uploaded report text, source passages, measurements or units — only a status and approved phrasing alternatives.
 
 ## Repair endpoints and controls
 

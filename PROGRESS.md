@@ -58,3 +58,15 @@ Light blue-grey surfaces are now the default. The public and signed-in pages use
 - Reworked the trend chart: fine grid, continuous line, restrained area fill, one highlighted latest point, hover tooltip, unit label and sparse hit targets. Readings and cadence are unchanged.
 - Completed remaining structured translations: source labels (`simulator`, `Demo seed`, `manual`), generated appointment and alert titles, event details, and readable translated download filenames for `vitanexus-*` exports while storage stays unchanged.
 - Verified: production build, 17 backend tests, 69 Chromium checks, background motion, chart markers, role layouts, Kannada source labels/appointment titles/filenames, both themes, no console errors, no overflow.
+
+## Living clinical edition, 4 December 2026
+
+- Added a reusable `ClinicalSurface` system with material, precision grid, medical schematic, optional ECG trace, travelling scan and technical frame layers. Motion families cover grid, ECG, oxygen, thermal, document, intelligence network, anatomy, care workflow, timeline, analytics, illumination and alert surfaces.
+- Every `Panel` now infers a living surface, and the monitor plate, metric cards, command sections, task lanes, appointments, dialogs and all four role workspaces continue to move while idle. `useAmbientDirector` pauses decorative layers offscreen and when the tab is hidden; real monitoring data is unaffected.
+- Reduced material white dominance, added restrained perspective on featured panels and role cards, added a coordinated route sweep, and moved large ambient layers to transform/opacity animation.
+- Added the evidence-backed **Patient Intelligence Journey** to the doctor/nurse overview and patient detail, with seven persisted stages and per-stage evidence.
+- Added the doctor **Nexus Intelligence** workspace: reviewed-report explanations, deterministic trend summary, records-based briefing and handover generation, explicit provider-status reporting, and an honest statement that unrestricted record questions are not enabled. Added `/api/intelligence`, a bounded model-request budget, and presentation-layer translation for stable server/transport errors.
+- Expanded Kannada coverage for the new screens, responsive navigation, dialogs, chart thresholds, generated sample labels and accessibility names. Added Kannada typography/overflow rules and automated coverage tests.
+- Added `tests/journey.test.js` and `tests/i18n.test.js`, plus intelligence, living-surface, journey and Kannada overflow checks to the Chromium workflow.
+
+**Verification note:** in this environment the Bash execution classifier repeatedly returned "temporarily unavailable", so `npm.cmd run build`, `npm.cmd test`, and `npm.cmd run test:browser` could not be executed after these changes. `git diff --check` reported no whitespace errors. The previous verified baseline remains the internal-workspace edition above; treat this edition as implementation-complete but runtime-unverified until those three commands are run. See [TEST_REPORT.md](TEST_REPORT.md).

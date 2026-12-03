@@ -1,6 +1,7 @@
 import React from 'react';
 import { useEffect,useId,useRef,useState } from 'react';
 import { ArrowUpRight,Check,ChevronRight,ClipboardList,Moon,Sun,X } from 'lucide-react';
+import { ClinicalSurface,surfaceVariantFor } from './ClinicalSurface.jsx';
 import { setPreference,usePreferences } from './preferences.js';
 import { useT } from './i18n.js';
 
@@ -17,17 +18,19 @@ export const localInput = (value) => {
   const date=new Date(value||Date.now()+86_400_000);
   return new Date(date.getTime()-date.getTimezoneOffset()*60_000).toISOString().slice(0,16);
 };
-export function Panel({title,subtitle,action,children,className=''}) {
-  return <section className={'panel '+className}>{(title||action)&&<header className="panel-head"><div>{title&&<h2>{title}</h2>}{subtitle&&<p>{subtitle}</p>}</div>{action}</header>}{children}</section>;
+export function Panel({title,subtitle,action,children,className='',surface}) {
+  const variant=surface===false?null:(typeof surface==='string'?surface:surfaceVariantFor(className,title));
+  return <section className={'panel '+className+(variant?' has-clinical-surface':'')}>{variant&&<ClinicalSurface variant={variant}/>}{(title||action)&&<header className="panel-head"><div>{title&&<h2>{title}</h2>}{subtitle&&<p>{subtitle}</p>}</div>{action}</header>}{children}</section>;
 }
 export function Empty({children}) { return <div className="empty"><ClipboardList size={20} aria-hidden="true"/><p>{children}</p></div>; }
 export function Badge({children,tone='muted'}) { return <span className={'badge tone-'+tone}>{children}</span>; }
 export function Avatar({name,tone=0}) { return <span className={'avatar avatar-'+tone%4} aria-hidden="true">{initials(name)}</span>; }
 export function TextLink({href,children}) { return <a className="text-link" href={href}>{children}<ArrowUpRight size={14} aria-hidden="true"/></a>; }
 export function PageHeading({eyebrow,title,description,actions,lang}) { return <header className="page-heading"><div lang={lang}><p className="eyebrow">{eyebrow}</p><h1><span className="page-heading__mask"><span className="page-heading__line">{title}</span></span></h1><p>{description}</p></div>{actions&&<div className="heading-actions">{actions}</div>}</header>; }
-export function PatientSelect({patients,value,onChange,label='Patient'}) { return <label>{label}<select value={value||''} onChange={e=>onChange(e.target.value)}>{!patients.length&&<option value="">No assigned patients</option>}{patients.map(p=><option value={p.id} key={p.id}>{p.name} · {p.id}</option>)}</select></label>; }
+export function PatientSelect({patients,value,onChange,label='Patient'}) { const t=useT(); return <label>{t(label)}<select value={value||''} onChange={e=>onChange(e.target.value)}>{!patients.length&&<option value="">{t('No assigned patients')}</option>}{patients.map(p=><option value={p.id} key={p.id}>{p.name} · {p.id}</option>)}</select></label>; }
 export function StaffSelect({staff,patientId,name='assigneeId',label='Assigned clinician',value,onChange}) {
-  return <label>{label}<select name={name} required value={value} onChange={onChange}><option value="">Select a clinician</option>{staff.filter(s=>s.patientId===patientId).map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label>;
+  const t=useT();
+  return <label>{t(label)}<select name={name} required value={value} onChange={onChange}><option value="">{t('Select a clinician')}</option>{staff.filter(s=>s.patientId===patientId).map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label>;
 }
 
 export function FollowStages({status}) {
@@ -39,6 +42,7 @@ export function FollowStages({status}) {
 export function Dialog({title,onClose,children}) {
   const dialog=useRef(null);
   const label=useId();
+  const t=useT();
   useEffect(()=> {
     const element=dialog.current;
     element.showModal();
@@ -46,7 +50,7 @@ export function Dialog({title,onClose,children}) {
   },[]);
   return <dialog ref={dialog} className="dialog" aria-labelledby={label} onCancel={e=>{e.preventDefault();onClose();}}
     onClick={e=>{if(e.target===e.currentTarget)onClose();}}>
-    <div className="dialog-body"><header><h2 id={label}>{title}</h2><button type="button" className="icon-button" onClick={onClose} aria-label="Close dialog"><X size={21}/></button></header>{children}</div>
+    <div className="dialog-body"><header><h2 id={label}>{title}</h2><button type="button" className="icon-button" onClick={onClose} aria-label={t('Close dialog')}><X size={21}/></button></header>{children}</div>
   </dialog>;
 }
 
@@ -64,7 +68,8 @@ export function useSubmit(callback) {
 export function FormError({message}) { return message?<p className="form-error" role="alert">{message}</p>:null; }
 
 export function LanguageSelect({value='en',onChange,label='Interface language',disabled=false}) {
-  return <div className="vn-seg" data-index={value==='kn'?1:0} data-count="2" role="group" aria-label={label}>
+  const t=useT();
+  return <div className="vn-seg" data-index={value==='kn'?1:0} data-count="2" role="group" aria-label={t(label)}>
     <span className="vn-seg__indicator" aria-hidden="true" />
     <button type="button" disabled={disabled} aria-pressed={value==='en'} onClick={()=>onChange('en')}>English</button>
     <button type="button" lang="kn" disabled={disabled} aria-pressed={value==='kn'} onClick={()=>onChange('kn')}>ಕನ್ನಡ</button>

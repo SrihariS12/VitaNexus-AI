@@ -1,3 +1,5 @@
+import { localizeServerMessage } from './messages.js';
+
 const roles=new Set(['doctor','patient','nurse','admin']);
 const isUser=value=>value&&typeof value.id==='string'&&roles.has(value.role);
 const isObject=value=>value&&typeof value==='object'&&!Array.isArray(value);
@@ -15,7 +17,7 @@ function validResponse(path,method,output) {
 }
 
 function requestError(message,status=0) {
-  return Object.assign(new Error(message),{status});
+  return Object.assign(new Error(localizeServerMessage(message)),{status});
 }
 
 export async function request(path,{method='GET',body,signal,retries=method==='GET'?1:0}={}) {

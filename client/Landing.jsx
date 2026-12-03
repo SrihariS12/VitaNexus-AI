@@ -2,7 +2,7 @@ import React, { useEffect, useId, useRef, useState } from "react";
 import {
   Activity, ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Bell, CalendarDays,
   Check, ChevronDown, ClipboardCheck, FileText, HeartPulse, Languages, LayoutGrid,
-  Menu, Network, ShieldCheck, Stethoscope, UserRound, UsersRound,
+  Menu, Network, ShieldCheck, Sparkles, Stethoscope, UserRound, UsersRound,
 } from "lucide-react";
 import { BRAND, CARE_STEPS, DEMO_ROLES, FAQ, FEATURES, PUBLIC_NAV } from "./brand.js";
 import { AnimatedHealthcareBackground, HeartCore } from "./HealthcareVisual.jsx";
@@ -83,8 +83,9 @@ function usePublicMotion(scope) {
 
 function PublicLanguage() {
   const language = useLanguage();
+  const t = useT();
   return (
-    <div className="vn-seg vn-lang-public" data-index={language === "kn" ? 1 : 0} data-count="2" role="group" aria-label="Interface language">
+    <div className="vn-seg vn-lang-public" data-index={language === "kn" ? 1 : 0} data-count="2" role="group" aria-label={t("Interface language")}>
       <span className="vn-seg__indicator" aria-hidden="true" />
       <button type="button" aria-pressed={language === "en"} onClick={() => setLanguage("en")}>EN</button>
       <button type="button" lang="kn" aria-pressed={language === "kn"} onClick={() => setLanguage("kn")}>ಕನ್ನಡ</button>
@@ -157,7 +158,7 @@ function ClinicalPreview() {
             </div>
             <div className="vn-preview-trend">
               <div className="vn-preview-trend__key"><span><i /> {t("Heart rate")}</span><span>09:34–09:42</span></div>
-              <PreviewChart values={scenario.heart} label={`Synthetic heart rate readings in bpm: ${scenario.heart.join(", ")}`} draw={selected === "stable"} />
+              <PreviewChart values={scenario.heart} label={`${t("Synthetic heart rate readings in bpm")}: ${scenario.heart.join(", ")}`} draw={selected === "stable"} />
             </div>
             <div className={`vn-preview-status vn-preview-status--${scenario.className}`} aria-live="polite">
               {scenario.className === "warning" ? <Bell size={15} /> : <Check size={15} />}
@@ -181,15 +182,15 @@ function PublicHeader() {
     <header className="vn-header">
       <div className="vn-container vn-header__inner">
         <a href="/" className="vn-header__logo"><Logo /></a>
-        <nav aria-label="Primary navigation" className="vn-header__links">
+        <nav aria-label={t("Primary navigation")} className="vn-header__links">
           {PUBLIC_NAV.map((item) => <a key={item.href} href={item.href}>{t(item.title)}</a>)}
         </nav>
         <div className="vn-header__actions">
           <PublicLanguage />
           <a className="vn-btn vn-btn--small vn-btn--dark" href="/demo">{t("Explore Live Demo")} <ArrowUpRight size={15} /></a>
           <details className="vn-mobile-nav" ref={menu}>
-            <summary aria-label="Open navigation"><Menu size={21} /></summary>
-            <nav aria-label="Mobile navigation">
+            <summary aria-label={t("Open navigation")}><Menu size={21} /></summary>
+            <nav aria-label={t("Mobile navigation")}>
               {PUBLIC_NAV.map((item) => <a key={item.href} href={item.href} onClick={() => { menu.current.open = false; }}>{t(item.title)}</a>)}
               <a href="/demo" onClick={() => { menu.current.open = false; }}>{t("Explore Live Demo")}</a>
             </nav>
@@ -241,10 +242,11 @@ function ChallengeSection() {
 }
 
 function MonitoringGraphic() {
+  const t = useT();
   return (
     <div className="vn-story__visual vn-monitor-graphic">
       <div className="vn-monitor-graphic__head">
-        <span className="vn-story__tag">Synthetic preview</span>
+        <span className="vn-story__tag">{t("Synthetic preview")}</span>
         <small>09:34–09:42</small>
       </div>
       <svg viewBox="0 0 400 118" aria-hidden="true" className="vn-monitor-graphic__plot">
@@ -255,24 +257,25 @@ function MonitoringGraphic() {
         <circle cx="400" cy="40" r="4" fill="var(--medical-teal)" />
       </svg>
       <div className="vn-story__readings"><b>88 bpm</b><b>97% SpO₂</b><b>36.8 °C</b></div>
-      <p className="vn-story__tag" style={{ marginTop: 10 }}>Source-labelled synthetic readings</p>
+      <p className="vn-story__tag" style={{ marginTop: 10 }}>{t("Source-labelled synthetic readings")}</p>
     </div>
   );
 }
 
 function ReportGraphic() {
+  const t = useT();
   return (
     <div className="vn-story__visual vn-report-panel">
-      <span className="vn-story__tag">Sample lab report</span>
+      <span className="vn-story__tag">{t("Sample lab report")}</span>
       <div className="vn-doc-graphic" aria-hidden="true">
         <div className="vn-doc-graphic__sheet" />
         <div className="vn-doc-graphic__sheet" />
         <div className="vn-doc-graphic__sheet">
-          <strong>COMPLETE BLOOD COUNT · SYNTHETIC</strong>
-          <div className="vn-doc-graphic__row" data-flag="low"><span>Hemoglobin</span><em>10.8 g/dL · Below range</em></div>
-          <div className="vn-doc-graphic__row"><span>White blood cells</span><em>7,300 cells/uL</em></div>
-          <div className="vn-doc-graphic__row"><span>Platelets</span><em>233,000 cells/uL</em></div>
-          <small className="vn-story__tag">English · ಕನ್ನಡ · Clinician review</small>
+          <strong>{t("COMPLETE BLOOD COUNT · SYNTHETIC")}</strong>
+          <div className="vn-doc-graphic__row" data-flag="low"><span>{t("Hemoglobin")}</span><em>10.8 g/dL · {t("Below range")}</em></div>
+          <div className="vn-doc-graphic__row"><span>{t("White blood cells")}</span><em>7,300 cells/uL</em></div>
+          <div className="vn-doc-graphic__row"><span>{t("Platelets")}</span><em>233,000 cells/uL</em></div>
+          <small className="vn-story__tag">{t("English · ಕನ್ನಡ · Clinician review")}</small>
         </div>
       </div>
     </div>
@@ -280,17 +283,18 @@ function ReportGraphic() {
 }
 
 function BriefingGraphic() {
-  const items = ["Recorded patient history", "Recent report findings", "Pending clinical reviews", "Linked follow-up tasks"];
+  const t = useT();
+  const items = [t("Recorded patient history"), t("Recent report findings"), t("Pending clinical reviews"), t("Linked follow-up tasks")];
   return (
     <div className="vn-story__visual vn-briefing-panel">
-      <span className="vn-story__tag">Source-linked briefing</span>
+      <span className="vn-story__tag">{t("Source-linked briefing")}</span>
       <div className="vn-brief-illustration">
         {items.map((item) => <span key={item}><Check size={15} aria-hidden="true" />{item}</span>)}
       </div>
       <div className="vn-briefing-panel__meta">
-        <span><Activity size={14} /> Vital readings</span>
-        <span><FileText size={14} /> Reviewed reports</span>
-        <span><ClipboardCheck size={14} /> Open follow-ups</span>
+        <span><Activity size={14} /> {t("Vital readings")}</span>
+        <span><FileText size={14} /> {t("Reviewed reports")}</span>
+        <span><ClipboardCheck size={14} /> {t("Open follow-ups")}</span>
       </div>
     </div>
   );
@@ -363,7 +367,7 @@ function PortalPreviews() {
         <SectionHeading index="06" label="Role-based workspaces" title="One care plan. A workspace for each role."
           description="Clinicians coordinate the next action. Patients can understand their reviewed results and see what’s scheduled." />
         <div className="vn-portals__grid">
-          <div className="vn-role-switcher vn-role-cards" role="group" aria-label="Portal preview">
+          <div className="vn-role-switcher vn-role-cards" role="group" aria-label={t("Portal preview")}>
             {DEMO_ROLES.map((item) => {
               const Icon = roleIcons[item.id];
               return (
@@ -493,6 +497,7 @@ export default function Landing() {
             <span><ShieldCheck size={17} /> {t("Synthetic records only")}</span>
             <span><Languages size={17} /> {t("English & ಕನ್ನಡ")}</span>
             <span><ClipboardCheck size={17} /> {t("Clinician review")}</span>
+            <span><Sparkles size={17} /> {t("Nexus Intelligence")}</span>
           </div>
         </div>
         <ChallengeSection />
@@ -514,8 +519,8 @@ export default function Landing() {
       <footer className="vn-footer">
         <div className="vn-container">
           <div className="vn-footer__top">
-            <div><a href="/" aria-label="VitaNexus AI home"><Logo inverse /></a><p>{t(BRAND.tagline)}</p></div>
-            <nav aria-label="Footer navigation">
+            <div><a href="/" aria-label={t("VitaNexus AI home")}><Logo inverse /></a><p>{t(BRAND.tagline)}</p></div>
+            <nav aria-label={t("Footer navigation")}>
               <a href="#features">{t("Features")}</a>
               <a href="#workflow">{t("How it works")}</a>
               <a href="#safety">{t("Safety & privacy")}</a>
@@ -594,7 +599,7 @@ export function DemoWorkspace({ onLogin, error, pending, suggested, notice = tru
 function AccountVisual() {
   const t = useT();
   return (
-    <aside className="vn-login__visual" aria-label="Care coordination">
+    <aside className="vn-login__visual" aria-label={t("Care coordination")}>
       <MedicalBackdrop variant="hero" />
       <div className="vn-login__visual-content" data-hero-fade>
         <p className="vn-eyebrow"><i /> {t("Connected care workflow")}</p>

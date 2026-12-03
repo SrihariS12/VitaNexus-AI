@@ -1,6 +1,6 @@
 import React from 'react';
 import { useState } from 'react';
-import { Bell,FileText,HeartPulse,Languages,ShieldCheck,Stethoscope,Users } from 'lucide-react';
+import { Bell,ClipboardCheck,FileText,HeartPulse,Languages,ShieldCheck,Stethoscope,Thermometer,Users,Wind } from 'lucide-react';
 import { ActivityList } from './Overview.jsx';
 import { VitalChart } from './Chart.jsx';
 import { useLanguage,useT } from './i18n.js';
@@ -19,8 +19,8 @@ export function PatientHome({data}) {
     description={t('Find reviewed results and upcoming visits here.')}/></div>
     {!patient?<Panel><Empty>{t('Your synthetic patient record is unavailable.')}</Empty></Panel>:<>
     <div className="vital-grid">
-      {[[t('Heart rate'),latest?.hr,'bpm'],[t('Oxygen saturation'),latest?.spo2,'%'],[t('Temperature'),latest?.temp,'°C']].map(([label,value,unit])=>
-        <div className="metric" key={label}><span className="metric-icon tone-teal"><HeartPulse size={18}/></span><span lang={kannada?'kn':undefined}>{label}</span><strong>{value??'—'} <small>{unit}</small></strong><small>{latest?date(latest.recordedAt)+' · '+t(latest.source):t('No readings')}</small></div>)}
+      {[[t('Heart rate'),'hr','bpm','heart',HeartPulse,latest?.hr],[t('Oxygen saturation'),'spo2','%','oxygen',Wind,latest?.spo2],[t('Temperature'),'temp','°C','thermal',Thermometer,latest?.temp]].map(([label,key,unit,tone,Icon,value])=>
+        <div className="metric" key={key}>{(tone==='oxygen'||tone==='thermal')&&<span className={'metric-instrument metric-instrument--'+tone} aria-hidden="true"/>}<span className={'metric-icon tone-'+(tone==='thermal'?'orange':tone==='oxygen'?'blue':'teal')}><Icon size={18}/></span><span lang={kannada?'kn':undefined}>{label}</span><strong>{value??'—'} <small>{unit}</small></strong><small>{latest?date(latest.recordedAt)+' · '+t(latest.source):t('No readings')}</small></div>)}
     </div>
     <div className="dashboard-grid patient-journey"><Panel title={t('Your vital trends')} subtitle={t(data.liveSynthetic?'Live synthetic simulation':'Synthetic readings recorded by this demo.')}><VitalChart readings={data.vitals} live={data.liveSynthetic} labels={{hr:t('Heart rate'),temp:t('Temperature'),chartData:t('View measurement data')}}/></Panel>
       <Panel title={t('Your medical reports')} action={<TextLink href="/app/reports">{t('Open reports')}</TextLink>}>
@@ -84,13 +84,30 @@ export function Settings({data,action}) {
 export function Admin({data,page,action}) {
   const t=useT();
   if(page==='audit') return <><PageHeading eyebrow={t('ADMINISTRATION')} title={t('Audit logs')} description={t('Review who changed demo data, where the event originated and when it occurred.')}/>
-    <Panel title={t('Recorded events')}>{data.events.length?data.events.map(e=><RecordRow key={e.id} title={e.type}
-      detail={[e.actor,e.patientId,e.source].filter(Boolean).join(' · ')} meta={<small>{date(e.createdAt)}</small>}/>):<Empty>{t('No audit events.')}</Empty>}</Panel></>;
+    <Panel title={t('Recorded events')}>{data.events.length?data.events.map(e=><RecordRow key={e.id} title={t(e.type)}
+      detail={[e.actor,e.patientId,t(e.source)].filter(Boolean).join(' · ')} meta={<small>{date(e.createdAt)}</small>}/>):<Empty>{t('No audit events.')}</Empty>}</Panel></>;
   if(page==='manage-patients') return <AdminPatients data={data} action={action}/>;
   if(page==='staff') return <AdminStaff data={data} action={action}/>;
   return <><PageHeading eyebrow={t('ADMINISTRATION')} title={t('System overview')} description={t('Manage synthetic roster and staff assignments.')}/>
     <div className="vital-grid clinical-metrics admin-metrics">{[['Active patients',data.patients.filter(p=>p.active).length],['Active clinicians',data.staff.filter(s=>s.active).length],['Patient assignments',data.assignments.length]].map(([label,value])=>
       <div key={label} className="metric"><span className="metric-icon tone-teal"><ShieldCheck size={18}/></span><span>{t(label)}</span><strong>{value}</strong></div>)}</div>
+    <Panel className="admin-ops" title={t('Operational summary')} subtitle={t('Recorded workflow totals only. The prototype does not model finance, bed occupancy or staffing capacity.')}>
+      <div className="vital-grid clinical-metrics admin-ops__grid">
+        {[
+          ['Open follow-ups', data.operational?.openTasks ?? '—', ClipboardCheck],
+          ['Open alerts', data.operational?.openAlerts ?? '—', Bell],
+          ['Pending reports', data.operational?.pendingReports ?? '—', FileText],
+          ['Unassigned patients', data.operational?.unassignedPatients ?? '—', Users],
+        ].map(([label, value, Icon]) => <div className="metric" key={label}><span className="metric-icon tone-teal"><Icon size={18}/></span><span>{t(label)}</span><strong>{value}</strong></div>)}
+      </div>
+      <div className="admin-workload">
+        <h3>{t('Recorded workload by clinician')}</h3>
+        {data.staff.length ? <ul className="intel-facts">{data.staff.map((member) => {
+          const count = data.assignments.filter((item) => item.userId === member.id).length;
+          return <li key={member.id}><span>{member.name} · {t(member.role === 'doctor' ? 'Doctor' : 'Nurse')}{!member.active ? ' (' + t('Inactive') + ')' : ''}</span><b>{count} {t('patients')}</b></li>;
+        })}</ul> : <Empty>{t('No clinician records are available.')}</Empty>}
+      </div>
+    </Panel>
     <Panel title={t('Access and audit')}><RecordRow title={t('Manage staff')} href="/app/staff" detail={t('Create or update demo clinician profiles.')}/><RecordRow title={t('Manage patients')} href="/app/manage-patients" detail={t('Edit synthetic records and assigned clinicians.')}/><RecordRow title={t('View audit logs')} href="/app/audit" detail={t('Inspect recent timestamped events.')}/></Panel>
     <Panel title={t('Workspace map')} subtitle={t('Existing administration routes')} className="admin-map-panel">
       <div className="admin-map">

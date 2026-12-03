@@ -40,6 +40,16 @@ export async function testWorkflow(browser, base) {
   await new Promise(resolve=>setTimeout(resolve,340));
   check(await evaluate('getComputedStyle(document.querySelector(".workspace-circuit__pulse")).strokeDashoffset')!==backdropSignal,'Background signal visibly travels through the workspace');
   await capture('doctor-desktop');
+  const surfaceBefore=await evaluate('getComputedStyle(document.querySelector(".panel .clinical-surface__grid")).transform');
+  await new Promise(resolve=>setTimeout(resolve,420));
+  check(await evaluate('getComputedStyle(document.querySelector(".panel .clinical-surface__grid")).transform')!==surfaceBefore,
+    'Foreground panel texture continues to move while the user is idle');
+  check(await evaluate('document.querySelector(".clinical-surface")?.dataset.ambient==="on"'),'Visible clinical surfaces are observed and active');
+  check(await evaluate('document.querySelectorAll(".journey-stage").length===7&&!!document.querySelector(".journey-panel .clinical-surface")'),'Patient Intelligence Journey renders seven evidence-backed stages inside a living panel');
+  await evaluate('document.querySelectorAll(".journey-stage")[4].click()');
+  await waitFor('document.querySelector(".journey__detail")?.textContent.includes("Action")');
+  check(await evaluate('document.querySelector(".journey__detail").textContent.includes("persisted")||document.querySelector(".journey__detail").textContent.includes("recorded")||document.querySelector(".journey__detail").textContent.includes("Not recorded")'),
+    'Journey stage selection exposes its recorded evidence state');
   await click('.sidebar a[href="/app/overview#command-history"]');
   await waitFor('location.hash==="#command-history"&&document.querySelector(".sidebar a[aria-current=location]").href.endsWith("#command-history")');
   check(await evaluate('document.querySelectorAll("[data-command-section]").length===10&&scrollY>200'),'Doctor workspace scrolls through all 10 sections and updates its navigation');
@@ -64,6 +74,9 @@ export async function testWorkflow(browser, base) {
   await nav('overview');
   await waitFor('Boolean(document.querySelector(".activity-list"))');
   check(await evaluate('(()=>{const text=document.querySelector(".activity-list").textContent;return (text.includes("ಆರಂಭಿಕ")||text.includes("ಅನುಕರಣೆ")||text.includes("ಕೈಯಿಂದ"))&&!text.includes("Demo seed")&&!text.includes("simulator")})()'),'Kannada translates structured source labels');
+  check(await evaluate('document.documentElement.scrollWidth<=document.documentElement.clientWidth+1'),'Kannada doctor workspace has no horizontal overflow');
+  check(await evaluate('[...document.querySelectorAll(".sidebar nav a span")].every(el=>el.scrollWidth<=el.clientWidth+1)'),'Kannada sidebar labels wrap inside their navigation items');
+  check(await evaluate('[...document.querySelectorAll(".journey-stage strong")].every(el=>el.scrollWidth<=el.clientWidth+1)'),'Kannada Patient Intelligence Journey labels stay inside their stages');
   await nav('settings');
   await waitFor('Boolean(document.querySelector(".language-choice"))');
   await click('.language-choice .vn-seg button:nth-of-type(1)');
@@ -152,6 +165,22 @@ export async function testWorkflow(browser, base) {
   await waitFor(contains('.data-table','Hemoglobin'));
   check(await evaluate(contains('.data-table','Low')),'Reviewed report exposes abnormal-result text');
   await capture('report-desktop');
+  await nav('intelligence');
+  await waitFor(contains('main h1','Clinical assistance'));
+  check(await evaluate('document.querySelectorAll(".intel-mode").length===3&&!!document.querySelector(".intel-card .clinical-surface")'),'Nexus Intelligence states its mode and renders living clinical surfaces');
+  await waitFor('!document.querySelector(".intel-mode")?.textContent.includes("Checking provider")');
+  check(await evaluate('document.querySelector(".intel-page, main").textContent.includes("no live model response is claimed")||document.querySelector(".intel-page, main").textContent.includes("A provider is configured")'),
+    'Intelligence mode is described from configuration, not claimed as a live response');
+  const aiStatus=await evaluate('fetch("/api/intelligence").then(r=>r.json())');
+  check(aiStatus&&typeof aiStatus.providerConfigured==='boolean'&&!('apiKey' in aiStatus),'Intelligence status endpoint reports configuration without exposing credentials');
+  await button('Explain report');
+  await waitFor('!!document.querySelector(".report-intelligence .intel-output")',12000);
+  check(await evaluate('document.querySelector(".report-intelligence .intel-output").textContent.includes("Hemoglobin")'),'Report explanation is grounded in the reviewed report values');
+  check(await evaluate('/Rule-based response|Live model response/.test(document.querySelector(".report-intelligence .intel-source").textContent)'),'Explanation labels the path that produced it');
+  check(await evaluate('document.querySelector(".report-intelligence .intel-output").textContent.includes("Reviewed values only")'),'Explanation carries a non-diagnostic review notice');
+  await capture('intelligence-desktop');
+  await nav('reports');
+  await waitFor(contains('main h1','Medical report analyzer'));
   await verifyFreshReports({send,evaluate,waitFor,button,capture});
 
   await nav('patients');

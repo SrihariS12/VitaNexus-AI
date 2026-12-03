@@ -14,16 +14,21 @@ export function useRouteEntrance(scope, route) {
     const metrics = [...root.querySelectorAll('.metric-grid > *, .vital-grid > .metric')];
     const panels = [...new Set(root.querySelectorAll(
       '.overview-grid > .panel, .dashboard-grid > .panel, .monitor-body > .monitor-canvas, ' +
-      '.monitor-controls > .panel, .report-layout > *, .stack > .panel:not(.alert-panel)'
+      '.monitor-controls > .panel, .report-layout > *, .journey-panel, .stack > .panel:not(.alert-panel)'
     ))];
     const actions = [...root.querySelectorAll('.heading-actions > *')];
-    if (!lines.length && !metrics.length && !panels.length) return;
+    const sweep = root.querySelector('.route-sweep');
+    if (!lines.length && !metrics.length && !panels.length && !sweep) return;
     const timeline = gsap.timeline({ defaults: { ease: 'power3.out' } });
-    if (lines.length) timeline.from(lines, { yPercent: 112, duration: 0.56, stagger: 0.06 }, 0);
-    if (copy.length) timeline.from(copy, { y: 10, opacity: 0, duration: 0.4, stagger: 0.05 }, 0.08);
-    if (metrics.length) timeline.from(metrics, { y: 20, opacity: 0, scale: 0.985, duration: 0.46, stagger: 0.055 }, 0.16);
-    if (actions.length) timeline.from(actions, { y: 10, opacity: 0, duration: 0.34, stagger: 0.045 }, 0.18);
-    if (panels.length) timeline.from(panels, { y: 26, opacity: 0, duration: 0.5, stagger: 0.05 }, 0.24);
+    if (sweep) timeline.fromTo(sweep, { xPercent: -130, opacity: 0 }, {
+      xPercent: 145, opacity: 0.65, duration: 0.62, ease: 'power2.inOut',
+      onComplete: () => gsap.set(sweep, { opacity: 0 }),
+    }, 0);
+    if (lines.length) timeline.from(lines, { yPercent: 112, duration: 0.56, stagger: 0.06, clearProps: 'transform,opacity' }, 0);
+    if (copy.length) timeline.from(copy, { y: 10, opacity: 0, duration: 0.4, stagger: 0.05, clearProps: 'transform,opacity' }, 0.08);
+    if (metrics.length) timeline.from(metrics, { y: 20, opacity: 0, scale: 0.985, duration: 0.46, stagger: 0.055, clearProps: 'transform,opacity' }, 0.16);
+    if (actions.length) timeline.from(actions, { y: 10, opacity: 0, duration: 0.34, stagger: 0.045, clearProps: 'transform,opacity' }, 0.18);
+    if (panels.length) timeline.from(panels, { y: 26, opacity: 0, duration: 0.5, stagger: 0.05, clearProps: 'transform,opacity' }, 0.24);
   }, { scope, dependencies: [route] });
 }
 
