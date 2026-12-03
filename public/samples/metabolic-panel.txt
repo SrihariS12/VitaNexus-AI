@@ -1,0 +1,7 @@
+VITANEXUS AI — SYNTHETIC METABOLIC PANEL
+Patient: Fictional jury demonstration
+Test | Value | Unit | Printed reference interval
+Fasting Glucose | 142 | mg/dL | 70–99
+Creatinine | 0.91 | mg/dL | 0.60–1.20
+Serum Sodium | 133 | mmol/L | 135–145
+Serum Potassium | 4.2 | mmol/L | 3.5–5.1
